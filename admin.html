@@ -150,7 +150,7 @@ function prepare(rows) {
     r.years = r.last ? Math.max(0, Math.floor((Date.now() - new Date(r.last)) / YEAR))
       : said === null ? null : said + Math.floor((Date.now() - r.at) / YEAR);
     // ما كتبه يبقى كما هو، إلا إذا مضت سنة أو أكثر على تسجيله فنحدّث المدة
-    r.lastText = said !== null && said !== Infinity && r.years > said ? 'قبل ' + yearsText(r.years) : r.umrah;
+    r.lastText = said === Infinity ? 'ما اعتمر' : said !== null && r.years > said ? 'قبل ' + yearsText(r.years) : r.umrah;
     r.members = families[r.family] || [];
     // لكل عائلة لون خاص بها يتكرر بعد ستة
     r.color = r.family ? Object.keys(families).indexOf(r.family) % 6 : -1;
