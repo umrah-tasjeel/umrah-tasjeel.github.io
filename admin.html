@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#1f6b57">
+<link rel="icon" href="icon.svg?v=9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=9">
+<meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
-<script>document.documentElement.dataset.theme = localStorage.getItem('umrahTheme') || 'green'</script>
+<script>document.documentElement.dataset.theme = localStorage.getItem('umrahTheme2') || 'blue'</script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg" alt="">
+    <img src="icon.svg?v=9" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -31,7 +31,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=9" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -210,7 +210,7 @@ function card(r) {
   return `<article class="card person ${picked.has(r.id) ? 'on' : ''}" data-id="${esc(r.id)}">
     <label><input type="checkbox" data-act="pick" aria-label="تحديد ${esc(r.name)}" ${picked.has(r.id) ? 'checked' : ''}></label>
     <button class="who" data-act="open" aria-expanded="${open === r.id}"><strong>${esc(r.name)}</strong>
-      <span>${r.age} سنة، ${esc(r.district)}${r.last ? '' : '، آخر عمرة: ' + esc(r.lastText)}</span>${badges}</button>
+      <span class="meta">${r.age} سنة، ${esc(r.district)}${r.last ? '' : '، آخر عمرة: ' + esc(r.lastText)}${badges}</span></button>
     <button class="btn ${r.last ? 'line' : ''}" data-act="mark">${r.last ? 'تم مرة أخرى' : 'تم'}</button>${details}</article>`;
 }
 
@@ -372,9 +372,9 @@ function toast(text, undoIds) {
 
 function setTheme(id) {
   document.documentElement.dataset.theme = id;
-  localStorage.setItem('umrahTheme', id);
+  localStorage.setItem('umrahTheme2', id);
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();
-  $('colors').innerHTML = [['green', 'أخضر'], ['blue', 'أزرق'], ['maroon', 'عنابي'], ['purple', 'بنفسجي']]
+  $('colors').innerHTML = [['blue', 'أزرق'], ['green', 'أخضر'], ['maroon', 'عنابي'], ['purple', 'بنفسجي']]
     .map(([t, name]) => `<button data-color="${t}" aria-pressed="${t === id}"><i data-theme="${t}"></i>${name}</button>`).join('');
 }
 $('colors').onclick = e => { const b = e.target.closest('[data-color]'); if (b) setTheme(b.dataset.color); };

@@ -1,7 +1,7 @@
 /* كل لون يُشتق من لون واحد: --brand */
 :root{
   color-scheme:light;
-  --brand:#1f6b57;
+  --brand:#28547f;
   --bg:color-mix(in srgb,var(--brand) 6%,#fbfbf9);
   --soft:color-mix(in srgb,var(--brand) 13%,#fff);
   --line:color-mix(in srgb,var(--brand) 16%,#f0f0ec);
@@ -11,6 +11,7 @@
   --art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M18 18h36v36H18zM36 10.5 61.5 36 36 61.5 10.5 36zM36 0v10.5M36 61.5V72M0 36h10.5M61.5 36H72M0 0l18 18M72 0 54 18M0 72l18-18M72 72 54 54'/%3E%3C/svg%3E");
 }
 [data-theme=blue]{--brand:#28547f}
+[data-theme=green]{--brand:#1f6b57}
 [data-theme=maroon]{--brand:#7f3346}
 [data-theme=purple]{--brand:#5b4687}
 *{box-sizing:border-box}
@@ -96,12 +97,14 @@ input::placeholder{color:#8d9892}
 .count label,.person>label{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;gap:8px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);margin:0}
 
-.person{display:grid;grid-template-columns:44px 1fr auto;gap:2px 8px;align-items:center;padding:10px 14px 10px 14px;margin-bottom:8px}
+.person{display:grid;grid-template-columns:36px 1fr auto;gap:0 6px;align-items:center;padding:5px 8px;margin-bottom:5px;border-radius:10px}
+.person>label{min-width:36px}
+.person>.btn{min-height:34px;padding:3px 14px;border-radius:9px;font-size:.92rem}
 .person.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 4%,#fff)}
-.who{border:0;background:none;text-align:start;padding:4px 0;cursor:pointer;min-width:0}
+.who{border:0;background:none;text-align:start;padding:1px 0;line-height:1.45;cursor:pointer;min-width:0}
 .who strong{display:block;font-weight:600;overflow-wrap:anywhere}
-.who span{display:block;color:var(--mute);font-size:.9rem}
-.badge{display:inline-block!important;font-size:.8rem!important;font-weight:500;border-radius:8px;padding:1px 9px;margin-top:4px;margin-inline-end:4px}
+.who .meta{display:block;color:var(--mute);font-size:.84rem}
+.badge{display:inline-block;font-size:.76rem;line-height:1.5;font-weight:500;border-radius:6px;padding:0 6px;margin-inline-start:4px}
 .badge.ok{background:var(--soft);color:var(--brand)}
 .badge.rep{background:var(--goldsoft);color:var(--gold)}
 .badge.fam{background:var(--bg);color:var(--ink)}
@@ -146,8 +149,6 @@ button.bar:hover{background:var(--bg)}
   .top h1{width:100%}
   .nav{width:100%}
   .nav button{flex:1}
-  .person{padding:8px 10px}
-  .person>.btn{padding:8px 14px}
 }
 /* الآيفون يكبّر الصفحة عند الكتابة إن كان خط الخانة أصغر من 16 */
 @supports(-webkit-touch-callout:none){input:not([type=checkbox]):not([type=radio]),select{font-size:16px}}
