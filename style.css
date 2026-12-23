@@ -97,12 +97,26 @@ input::placeholder{color:#8d9892}
 .count label,.person>label{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;gap:8px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);margin:0}
 
-.person{display:grid;grid-template-columns:36px 1fr auto;gap:0 6px;align-items:center;padding:5px 8px;margin-bottom:5px;border-radius:10px}
-.person>label{min-width:36px}
-.person>.btn{min-height:34px;padding:3px 14px;border-radius:9px;font-size:.92rem}
-.person.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 4%,#fff)}
+.person{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:1fr auto;gap:4px 4px;align-items:start;padding:8px;border-radius:10px;border-top:4px solid var(--tone,var(--line))}
+.person>label{min-width:30px;min-height:30px}
+.person>.btn{grid-column:1/-1;min-height:34px;padding:3px 8px;border-radius:9px;font-size:.92rem}
+.person.open{grid-column:1/-1}
+.person.single,.person.fam{background:color-mix(in srgb,var(--tone) 11%,#fff);border-color:color-mix(in srgb,var(--tone) 40%,#fff);border-top-color:var(--tone)}
+.person.single{--tone:#2f6fb0}
+.person.f0{--tone:#2e8b57}.person.f1{--tone:#c4701c}.person.f2{--tone:#7a52b3}
+.person.f3{--tone:#b8406a}.person.f4{--tone:#0f8a8f}.person.f5{--tone:#8a7a14}
+.members{list-style:none;margin:0 0 12px;padding:0}
+.members li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.members strong,.members .mute{display:block}
+.members .badge{margin:0}
+.members .acts{margin-top:6px}
+.members .btn{min-height:32px;padding:2px 12px;font-size:.88rem}
+.person.on{box-shadow:0 0 0 2px var(--brand)}
 .who{border:0;background:none;text-align:start;padding:1px 0;line-height:1.45;cursor:pointer;min-width:0}
 .who strong{display:block;font-weight:600;overflow-wrap:anywhere}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#list>.empty{grid-column:1/-1}
+@media(min-width:720px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .who .meta{display:block;color:var(--mute);font-size:.84rem}
 .badge{display:inline-block;font-size:.76rem;line-height:1.5;font-weight:500;border-radius:6px;padding:0 6px;margin-inline-start:4px}
 .badge.ok{background:var(--soft);color:var(--brand)}
