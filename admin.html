@@ -24,8 +24,18 @@
       <button id="share">نسخ رابط التسجيل</button>
       <button class="ghost" id="reload">تحديث</button>
       <button class="ghost" id="excel">تصدير إلى Excel</button>
+      <button class="ghost" id="change">تغيير الرمز</button>
       <button class="ghost" id="logout">خروج</button>
     </div>
+
+    <form class="card" id="newkey" hidden style="max-width:420px">
+      <label for="k1">الرمز الجديد (6 خانات أو أكثر)</label>
+      <input id="k1" type="password" autocomplete="new-password">
+      <label for="k2">أعد كتابته</label>
+      <input id="k2" type="password" autocomplete="new-password">
+      <p class="err" id="kerr" role="alert"></p>
+      <button class="full">حفظ الرمز</button>
+    </form>
 
     <div class="card">
       <div class="filters">
@@ -172,7 +182,23 @@ async function enter() {
   }
 }
 
-$('login').onsubmit = e => { e.preventDefault(); key = $('key').value.trim(); enter(); };
+const readKey = id => toLatin($(id).value.trim());
+$('login').onsubmit = e => { e.preventDefault(); key = readKey('key'); enter(); };
+$('change').onclick = () => { $('newkey').hidden = !$('newkey').hidden; $('newkey').reset(); $('kerr').textContent = ''; };
+$('newkey').onsubmit = async e => {
+  e.preventDefault();
+  const a = readKey('k1');
+  const problem = a.length < 6 ? 'الرمز 6 خانات على الأقل' : a !== readKey('k2') ? 'الرمزان غير متطابقين' : '';
+  $('kerr').textContent = problem;
+  if (problem) return;
+  try {
+    await api({ action: 'setkey', key, newKey: a });
+    key = a;
+    localStorage.setItem('umrahKey', key);
+    $('newkey').hidden = true;
+    alert('تم تغيير الرمز');
+  } catch (x) { $('kerr').textContent = x.message; }
+};
 $('logout').onclick = () => { localStorage.removeItem('umrahKey'); location.reload(); };
 $('reload').onclick = () => load().catch(e => alert(e.message));
 $('clear').onclick = () => { FILTERS.forEach(f => $(f).value = ''); render(); };
