@@ -36,7 +36,7 @@
       <div class="field" id="f-kind">
         <div class="seg">
           <label><input type="radio" name="kind" value="عزاب">عزاب</label>
-          <label><input type="radio" name="kind" value="عوائل">عوائل</label>
+          <label><input type="radio" name="kind" value="عوائل">عائلة</label>
         </div></div>
       <div class="field" id="f-size" hidden><span class="lbl">كم عددكم؟ احسب نفسك معهم</span>
         <div class="step"><button type="button" id="less" aria-label="إنقاص">−</button><output id="size">2</output><button type="button" id="plus" aria-label="زيادة">+</button></div></div>
@@ -52,12 +52,6 @@
         <select id="district"></select></div>
       <div class="field" id="f-other" hidden><label for="other">اسم الحي</label>
         <input id="other" maxlength="40"></div>
-    </section>
-
-    <section class="card">
-      <h2>آخر عمرة</h2>
-      <div class="field"><label for="umrah" id="umrahLabel">متى آخر مرة اعتمرت؟</label>
-        <input id="umrah" maxlength="60" placeholder="مثال: قبل سنتين، أو: ما اعتمرت"></div>
     </section>
 
     <p class="err" id="err" role="alert" style="margin-bottom:10px"></p>
@@ -113,6 +107,8 @@ const personHtml = i => `<section class="card person-form" data-i="${i}">
       <label><input type="radio" name="gender${i}" value="أنثى">أنثى</label>
     </div></div>
   <div class="field"><label for="age${i}">العمر</label><input id="age${i}" inputmode="numeric" maxlength="3"></div>
+  <div class="field"><label for="umrah${i}">متى آخر عمرة؟</label>
+    <input id="umrah${i}" maxlength="60" placeholder="مثال: قبل سنتين، أو: ما اعتمرت"></div>
 </section>`;
 
 // يزيد خانات الأفراد أو ينقصها دون مسح ما كُتب
@@ -125,7 +121,6 @@ function drawPeople() {
   $('size').textContent = size;
   $('less').disabled = size <= 2;
   $('plus').disabled = size >= MAX;
-  $('umrahLabel').textContent = family ? 'متى آخر مرة اعتمرتم؟' : 'متى آخر مرة اعتمرت؟';
 }
 document.querySelectorAll('[name=kind]').forEach(r => r.onchange = () => { clearErrors(); drawPeople(); });
 $('plus').onclick = () => { size++; drawPeople(); };
@@ -156,26 +151,26 @@ $('form').onsubmit = async e => {
   const people = [...$('people').children].map((_, i) => ({
     name: $('name' + i).value.trim().replace(/\s+/g, ' '),
     gender: radio('gender' + i),
-    age: num('age' + i) === '' ? NaN : Number(num('age' + i))
+    age: num('age' + i) === '' ? NaN : Number(num('age' + i)),
+    umrah: $('umrah' + i).value.trim()
   }));
   const d = {
     kind: radio('kind'), people,
     phone: toLatin($('phone').value).replace(/[\s-]/g, '').replace(/^(\+?966|00966)0?/, '0'),
-    district: (other ? $('other').value : $('district').value).trim(),
-    umrah: $('umrah').value.trim()
+    district: (other ? $('other').value : $('district').value).trim()
   };
   const problems = [
-    [!d.kind, 'kind', 'اختر عزاب أو عوائل'],
+    [!d.kind, 'kind', 'اختر عزاب أو عائلة'],
     ...people.flatMap((p, i) => [
       [nameParts(p.name) < 4, 'name' + i, 'اكتب الاسم الرباعي: الاسم واسم الأب والجد والعائلة'],
       [!p.gender, 'gender' + i, 'اختر الجنس'],
       [!(Number.isInteger(p.age) && p.age >= 1 && p.age <= 120), 'age' + i, 'اكتب العمر'],
       [Number.isInteger(p.age) && p.age >= 1 && p.age < CAMPAIGN.minAge, 'age' + i, `التسجيل من عمر ${CAMPAIGN.minAge} سنة فأكثر`],
-      [p.name && people.findIndex(x => x.name === p.name) < i, 'name' + i, 'هذا الاسم مكتوب لفرد آخر']
+      [p.name && people.findIndex(x => x.name === p.name) < i, 'name' + i, 'هذا الاسم مكتوب لفرد آخر'],
+      [!p.umrah, 'umrah' + i, 'اكتب متى آخر عمرة، أو: ما اعتمرت']
     ]),
     [!/^05\d{8}$/.test(d.phone), 'phone', '10 أرقام تبدأ بـ 05'],
-    [!d.district, other ? 'other' : 'district', other ? 'اكتب اسم الحي' : 'اختر الحي'],
-    [!d.umrah, 'umrah', 'اكتب متى آخر عمرة، أو: ما اعتمرت']
+    [!d.district, other ? 'other' : 'district', other ? 'اكتب اسم الحي' : 'اختر الحي']
   ].filter(p => p[0]);
   if (problems.length) {
     const boxes = problems.map(p => showError(p[1], p[2]));

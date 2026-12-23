@@ -78,7 +78,7 @@
   <main class="page" id="reports" hidden>
     <div class="tabs" id="scope"></div>
     <div class="tiles" id="tiles"></div>
-    <section class="card report"><h2>العزاب والعوائل</h2><div id="ck"></div></section>
+    <section class="card report"><h2>عزاب وعائلة</h2><div id="ck"></div></section>
     <section class="card report"><h2>الأحياء</h2><p class="mute">اضغط على الحي لعرض أسماء سكانه</p><div id="cd"></div></section>
     <section class="card report"><h2>آخر عمرة</h2><div id="cu"></div></section>
     <section class="card report"><h2>الأعمار</h2><div id="ca"></div></section>
@@ -216,7 +216,7 @@ function card(r) {
 
 function renderNames() {
   const base = all.filter(matches), found = base.filter(r => !kind || r.kind === kind);
-  $('kinds').innerHTML = [['', 'عزاب وعوائل'], ['عزاب', 'عزاب'], ['عوائل', 'عوائل']].map(([k, t]) =>
+  $('kinds').innerHTML = [['', 'الجميع'], ['عزاب', 'عزاب'], ['عوائل', 'عائلة']].map(([k, t]) =>
     `<button data-kind="${k}" aria-pressed="${k === kind}">${t}<b>${base.filter(r => inTab(r, tab) && (!k || r.kind === k)).length}</b></button>`).join('');
   shown = found.filter(r => inTab(r, tab)).sort(order[$('sort').value]);
   $('tabs').innerHTML = tabsHtml(found, tab);
@@ -244,11 +244,11 @@ function renderReports() {
   $('tiles').innerHTML = [
     ['عدد الأسماء', n],
     ['لم يعتمروا أبداً', count(r => r.years === Infinity)],
-    ['عدد العوائل', new Set(rows.map(r => r.family).filter(Boolean)).size],
+    ['عدد العائلات', new Set(rows.map(r => r.family).filter(Boolean)).size],
     ['مكرر', count(r => r.repeat)],
     ['متوسط العمر', n ? Math.round(rows.reduce((s, r) => s + r.age, 0) / n) : 0]
   ].map(([t, v]) => `<div class="card tile"><b>${v}</b><span class="mute">${t}</span></div>`).join('');
-  bars('ck', [['عزاب', count(r => r.kind === 'عزاب')], ['أفراد العوائل', count(r => r.kind === 'عوائل')], ['غير محدد', count(r => !r.kind)]], n);
+  bars('ck', [['عزاب', count(r => r.kind === 'عزاب')], ['أفراد العائلات', count(r => r.kind === 'عوائل')], ['غير محدد', count(r => !r.kind)]], n);
   bars('cd', group(rows.map(r => r.district)).sort((a, b) => b[1] - a[1]), n, true);
   bars('cu', [['لم يعتمر أبداً', count(r => r.years === Infinity)], ['5 سنوات فأكثر', count(r => r.years >= 5 && r.years !== Infinity)],
     ['3 إلى 4 سنوات', count(r => r.years === 3 || r.years === 4)], ['سنة إلى سنتين', count(r => r.years === 1 || r.years === 2)],
@@ -415,9 +415,9 @@ $('newkey').onsubmit = async e => {
 $('excel').onclick = () => {
   const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
   const text = v => '"=""' + v + '"""'; // يحافظ على الصفر في أول الجوال
-  const lines = [['الاسم', 'الجنس', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر', 'عزاب أو عوائل', 'رب العائلة'].map(cell).join(',')]
+  const lines = [['الاسم', 'الجنس', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر', 'عزاب أو عائلة', 'رب العائلة'].map(cell).join(',')]
     .concat(shown.map(r => [cell(r.name), cell(r.gender), cell(r.age), text(r.phone), text(r.nid), cell(r.district), cell(r.umrah),
-      cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : ''), cell(r.kind), cell(r.members[0]?.name || '')].join(',')));
+      cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : ''), cell(r.kind === 'عوائل' ? 'عائلة' : r.kind), cell(r.members[0]?.name || '')].join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = 'المعتمرون.csv';
