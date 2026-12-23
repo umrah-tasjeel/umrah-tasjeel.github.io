@@ -70,8 +70,8 @@ input::placeholder{color:#8d9892}
 
 body.signup{background:color-mix(in srgb,var(--brand) 13%,#fbfbf9)}
 .kindpick label{min-height:64px;font-size:1.25rem;font-weight:700;border-width:2px}
-.kindpick label:nth-child(1){--c:#2f6fb0}
-.kindpick label:nth-child(2){--c:#2e8b57}
+.kindpick label:nth-child(1){--c:#2e8b57}
+.kindpick label:nth-child(2){--c:#2f6fb0}
 .kindpick label{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
 .kindpick label:has(:checked){background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
 .kindpick label:has(:checked)::after{content:"✓";margin-inline-start:8px}
