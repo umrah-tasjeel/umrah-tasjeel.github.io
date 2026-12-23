@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg?v=20261223230519" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261223230519">
+<link rel="icon" href="icon.svg?v=20261223231152" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261223231152">
 <meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
@@ -14,7 +14,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261223230519', here = new URLSearchParams(location.search).get('v');
+  const build = '20261223231152', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -25,14 +25,14 @@
 </script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223230519">
+<link rel="stylesheet" href="style.css?v=20261223231152">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg?v=20261223230519" alt="">
+    <img src="icon.svg?v=20261223231152" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -43,7 +43,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg?v=20261223230519" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=20261223231152" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -124,8 +124,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=20261223230519"></script>
-<script src="common.js?v=20261223230519"></script>
+<script src="config.js?v=20261223231152"></script>
+<script src="common.js?v=20261223231152"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fk', 'fd', 'fg', 'a1', 'a2', 'fu', 'fr'];
@@ -264,8 +264,16 @@ function renderNames() {
   const active = FILTERS.filter(f => $(f).value).length;
   $('showFilters').textContent = active ? `تصفية (${active})` : 'تصفية';
   $('count').textContent = `${shown.length} من ${all.length}`;
-  const seen = new Set();
-  $('list').innerHTML = shown.map(r => !r.family ? card(r) : seen.has(r.family) ? '' : (seen.add(r.family), familyCard(r.members))).join('') || `<div class="card empty"><p>${
+  // العائلات في العمود الأيمن والأفراد في الأيسر، وإن كان المعروض نوعاً واحداً يملأ العمودين
+  const seen = new Set(), right = [], left = [];
+  shown.forEach(r => {
+    if (!r.family) (r.kind === 'عوائل' ? right : left).push(card(r));
+    else if (!seen.has(r.family)) { seen.add(r.family); right.push(familyCard(r.members)); }
+  });
+  const split = right.length && left.length;
+  $('list').classList.toggle('split', !!split);
+  const pairs = Array.from({ length: Math.max(right.length, left.length) }, (_, i) => (right[i] || '') + (left[i] || '')).join('');
+  $('list').innerHTML = (split ? `<h2>عائلات <b>${right.length}</b></h2><h2>أفراد <b>${left.length}</b></h2>` : '') + pairs || `<div class="card empty"><p>${
     !all.length ? 'لا يوجد مسجّلون بعد. انسخ رابط التسجيل من «المزيد» وأرسله.' : 'لا توجد أسماء هنا بهذه التصفية.'}</p></div>`;
   $('all').checked = shown.length > 0 && shown.every(r => picked.has(r.id));
   $('float').hidden = !picked.size || $('names').hidden;
@@ -317,15 +325,45 @@ function go(page) {
 }
 document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { go(b.dataset.page); load().catch(e => alert(e.message)); });
 
+// raw: المعروض الآن. confirmed: آخر ما أكّده الخادم
+let raw = [], confirmed = [], pending = 0, changes = 0, queue = Promise.resolve();
+
 async function load() {
+  const before = changes;
   const rows = (await api({ action: 'list', key })).rows;
+  if (pending || before !== changes) return; // تغيير جديد لم يُحفظ بعد، والتحديث يأتي بعده
+  confirmed = rows;
+  const text = JSON.stringify(rows);
   // نحفظ آخر قائمة على هذا الجهاز لتظهر فوراً في المرة القادمة
-  try { localStorage.setItem('umrahRows', JSON.stringify(rows)); } catch {}
-  show(rows);
+  try { localStorage.setItem('umrahRows', text); } catch {}
+  if (text !== JSON.stringify(raw) || !rows.length) show(rows);
 }
 
+// يُظهر التغيير فوراً ثم يحفظه في الخادم، وإن فشل الحفظ يرجع كما كان
+function change(edit, body) {
+  changes++;
+  pending++;
+  show(edit(raw.map(r => ({ ...r }))));
+  queue = queue.then(() => api({ ...body, key })).then(() => '', x => x.message).then(async error => {
+    pending--;
+    if (error) { $('toast').hidden = true; alert('لم يُحفظ التغيير: ' + error); }
+    if (pending) return;
+    try { await load(); } catch { if (error) show(confirmed); }
+  });
+}
+addEventListener('beforeunload', e => { if (pending) e.preventDefault(); });
+
+const setTrips = (ids, fn) => rows => {
+  const chosen = new Set(ids);
+  rows.forEach(r => { if (chosen.has(r.id)) r.trips = fn(r.trips ? r.trips.split(',') : []).join(','); });
+  return rows;
+};
+const undoDone = ids => change(setTrips(ids, t => t.slice(0, -1)), { action: 'unmark', ids });
+const removeRows = ids => { const gone = new Set(ids); change(rows => rows.filter(r => !gone.has(r.id)), { action: 'remove', ids }); };
+
 function show(rows) {
-  all = prepare(rows);
+  raw = rows;
+  all = prepare(rows.map(r => ({ ...r })));
   [...picked].forEach(id => all.some(r => r.id === id) || picked.delete(id));
   const chosen = $('fd').value;
   $('fd').innerHTML = '<option value="">الكل</option>' + [...new Set(all.map(r => r.district))]
@@ -339,11 +377,11 @@ async function enter() {
   let saved = null;
   try { saved = key === localStorage.getItem('umrahKey') && JSON.parse(localStorage.getItem('umrahRows')); } catch {}
   const open = () => { $('loginPage').hidden = true; $('app').hidden = false; $('wait').hidden = true; go('names'); };
-  if (saved) { show(saved); open(); toast('جارٍ تحديث القائمة…'); }
+  if (saved) { confirmed = saved; show(saved); open(); }
   try {
     await load();
     localStorage.setItem('umrahKey', key);
-    if (saved) $('toast').hidden = true; else open();
+    if (!saved) open();
   } catch (e) {
     // رمز مرفوض: نمسح النسخة المحفوظة ونرجع لصفحة الدخول
     if (e.message.includes('رمز') || e.message.includes('محاولات')) {
@@ -378,44 +416,33 @@ $('clear').onclick = () => { resetFilters(); renderNames(); };
 $('showFilters').onclick = () => { const h = $('filters').hidden = !$('filters').hidden; $('showFilters').setAttribute('aria-expanded', !h); };
 $('all').onchange = e => { shown.forEach(r => e.target.checked ? picked.add(r.id) : picked.delete(r.id)); renderNames(); };
 $('unselect').onclick = () => { picked.clear(); renderNames(); };
-$('markSel').onclick = async e => { e.target.disabled = true; await markDone([...picked]); e.target.disabled = false; };
+$('markSel').onclick = () => markDone([...picked]);
 
-$('list').onclick = async e => {
+$('list').onclick = e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const id = el.closest('[data-id]').dataset.id, r = all.find(x => x.id === id), act = el.dataset.act;
   if (act === 'pick') { picked.has(id) ? picked.delete(id) : picked.add(id); return renderNames(); }
   if (act === 'open') { open = open === id ? '' : id; return renderNames(); }
-  if (act === 'mark') { el.disabled = true; el.textContent = '…'; return markDone([id]).then(renderNames); }
+  if (act === 'mark') return markDone([id]);
   if (act === 'openfam') { open = open === r.family ? '' : r.family; return renderNames(); }
   if (act === 'pickfam') { const on = e.target.checked; r.members.forEach(m => on ? picked.add(m.id) : picked.delete(m.id)); return renderNames(); }
-  if (act === 'delfam') {
-    if (!confirm(`حذف العائلة كلها (${r.members.length}) نهائياً؟`)) return;
-    el.disabled = true;
-    try { await api({ action: 'remove', key, ids: r.members.map(m => m.id) }); await load(); }
-    catch (x) { el.disabled = false; alert(x.message); }
-    return;
-  }
-  if (act === 'family') { el.disabled = true; return markDone(r.members.map(m => m.id)).then(renderNames); }
+  if (act === 'delfam') { if (confirm(`حذف العائلة كلها (${r.members.length}) نهائياً؟`)) removeRows(r.members.map(m => m.id)); return; }
+  if (act === 'family') return markDone(r.members.map(m => m.id));
   if (act === 'undo' && !confirm(`التراجع عن «تم» بتاريخ ${hijri(r.last)} لـ ${r.name}؟`)) return;
   if (act === 'del' && !confirm(`حذف ${r.name} نهائياً؟`)) return;
-  el.disabled = true;
-  try { await api(act === 'undo' ? { action: 'unmark', key, id } : { action: 'remove', key, ids: [id] }); await load(); }
-  catch (x) { el.disabled = false; alert(x.message); }
+  act === 'undo' ? undoDone([id]) : removeRows([id]);
 };
 
 // "تم" يُكتب مباشرة بتاريخ اليوم، مع إمكانية التراجع
-async function markDone(ids) {
+function markDone(ids) {
   const now = new Date();
   const today = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   ids = ids.filter(id => all.find(r => r.id === id).last !== today);
   if (!ids.length) return toast('مكتوب له «تم» اليوم');
-  try {
-    await api({ action: 'mark', key, ids, date: today });
-    picked.clear();
-    await load();
-    toast(ids.length === 1 ? `تم: ${all.find(r => r.id === ids[0]).name}` : `تم لعدد ${ids.length}`, ids);
-  } catch (x) { alert(x.message); renderNames(); }
+  picked.clear();
+  change(setTrips(ids, t => [...t, today].sort()), { action: 'mark', ids, date: today });
+  toast(ids.length === 1 ? `تم: ${all.find(r => r.id === ids[0]).name}` : `تم لعدد ${ids.length}`, ids);
 }
 
 let toastTimer;
@@ -423,15 +450,7 @@ function toast(text, undoIds) {
   clearTimeout(toastTimer);
   $('toastText').textContent = text;
   $('toastUndo').hidden = !undoIds;
-  $('toastUndo').onclick = async () => {
-    $('toastText').textContent = 'جارٍ التراجع…';
-    $('toastUndo').hidden = true;
-    clearTimeout(toastTimer);
-    try { for (const id of undoIds) await api({ action: 'unmark', key, id }); }
-    catch (x) { alert(x.message); }
-    await load().catch(() => {});
-    $('toast').hidden = true;
-  };
+  $('toastUndo').onclick = () => { undoDone(undoIds); $('toast').hidden = true; };
   $('toast').hidden = false;
   toastTimer = setTimeout(() => $('toast').hidden = true, 8000);
 }
@@ -446,14 +465,7 @@ function setTheme(id) {
 $('colors').onclick = e => { const b = e.target.closest('[data-color]'); if (b) setTheme(b.dataset.color); };
 setTheme(document.documentElement.dataset.theme);
 
-$('delSamples').onclick = async e => {
-  if (!confirm('حذف كل الأسماء التجريبية؟')) return;
-  e.target.disabled = true;
-  e.target.textContent = 'جارٍ الحذف…';
-  try { await api({ action: 'remove', key, ids: all.filter(isSample).map(r => r.id) }); await load(); }
-  catch (x) { alert(x.message); render(); }
-  e.target.disabled = false;
-};
+$('delSamples').onclick = () => { if (confirm('حذف كل الأسماء التجريبية؟')) removeRows(all.filter(isSample).map(r => r.id)); };
 
 const link = new URL('./', location.href).href;
 $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('للتسجيل في العمرة:\n' + link);

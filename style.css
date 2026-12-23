@@ -125,6 +125,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);margin:0}
 .who strong{display:block;font-weight:600;overflow-wrap:anywhere}
 #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #list>.empty{grid-column:1/-1}
+#list h2{font-size:1rem;font-weight:600;margin:2px 4px}
+#list h2 b{color:var(--brand)}
+#list.split{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:dense}
+#list.split>.person{grid-column:2}
+#list.split>.fam{grid-column:1}
+#list.split>.open{grid-column:1/-1}
 @media(min-width:720px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .who .meta{display:block;color:var(--mute);font-size:.84rem}
 .badge{display:inline-block;font-size:.76rem;line-height:1.5;font-weight:500;border-radius:6px;padding:0 6px;margin-inline-start:4px}
