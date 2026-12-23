@@ -125,6 +125,18 @@ const isSample = r => r.id.startsWith('sample-');
 const plain = s => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, '');
 const hijri = d => new Date(d).toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
 
+// المدة بالكلام: قبل شهرين، قبل سنة و3 أشهر
+const amount = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+const yearsText = n => amount(n, 'سنة', 'سنتين', 'سنوات', 'سنة');
+function ago(date) {
+  const days = Math.floor((Date.now() - new Date(date)) / 864e5);
+  if (days < 1) return 'اليوم';
+  if (days < 30) return 'قبل ' + amount(days, 'يوم', 'يومين', 'أيام', 'يوماً');
+  const months = Math.floor(days / 29.5), y = Math.floor(months / 12), m = months % 12;
+  const rest = m && amount(m, 'شهر', 'شهرين', 'أشهر', 'شهراً');
+  return 'قبل ' + [y && yearsText(y), rest].filter(Boolean).join(' و');
+}
+
 // يجهّز كل شخص: رحلاته معنا، وكم سنة مضت على آخر عمرة، وهل هو مكرر
 function prepare(rows) {
   const names = {};
@@ -135,6 +147,8 @@ function prepare(rows) {
     const said = readUmrah(r.umrah, r.at);
     r.years = r.last ? Math.max(0, Math.floor((Date.now() - new Date(r.last)) / YEAR))
       : said === null ? null : said + Math.floor((Date.now() - r.at) / YEAR);
+    // ما كتبه يبقى كما هو، إلا إذا مضت سنة أو أكثر على تسجيله فنحدّث المدة
+    r.lastText = said !== null && said !== Infinity && r.years > said ? 'قبل ' + yearsText(r.years) : r.umrah;
     r.sameName = names[plain(r.name)] > 1;
     r.repeat = !!r.again || r.sameName;
   });
@@ -171,7 +185,7 @@ const tabsHtml = (rows, now) => TABS.map(([id, t]) =>
 function card(r) {
   const badges = [
     isSample(r) && '<span class="badge" style="background:var(--bg)">مثال</span>',
-    r.last && `<span class="badge ok">تم · ${hijri(r.last)}</span>`,
+    r.last && `<span class="badge ok">تم · ${ago(r.last)}</span>`,
     r.again && `<span class="badge rep">${r.last && r.again >= r.last ? 'مكرر: اعتمر وطلب مرة ثانية' : 'مكرر: سجّل أكثر من مرة'}</span>`,
     r.sameName && '<span class="badge rep">الاسم موجود مرتين</span>'
   ].filter(Boolean).join('');
@@ -180,7 +194,7 @@ function card(r) {
       <div><dt>رقم الهوية</dt><dd>${esc(r.nid)}</dd></div>
       <div><dt>كتب عن آخر عمرة</dt><dd>${esc(r.umrah)}</dd></div>
       <div><dt>تاريخ التسجيل</dt><dd>${hijri(r.at)}</dd></div>
-      ${r.trips.length ? `<div><dt>اعتمر معنا</dt><dd>${r.trips.map(hijri).join('<br>')}</dd></div>` : ''}
+      ${r.trips.length ? `<div><dt>اعتمر معنا</dt><dd>${r.trips.map(t => `${ago(t)} (${hijri(t)})`).join('<br>')}</dd></div>` : ''}
       ${r.again ? `<div><dt>آخر طلب</dt><dd>${hijri(r.again)}</dd></div>` : ''}
     </dl><div class="acts">
       ${isSample(r) ? '' : `<a class="btn line" target="_blank" rel="noopener noreferrer" href="https://wa.me/966${esc(r.phone.slice(1))}">واتساب</a>`}
@@ -189,7 +203,7 @@ function card(r) {
   return `<article class="card person ${picked.has(r.id) ? 'on' : ''}" data-id="${esc(r.id)}">
     <label><input type="checkbox" data-act="pick" aria-label="تحديد ${esc(r.name)}" ${picked.has(r.id) ? 'checked' : ''}></label>
     <button class="who" data-act="open" aria-expanded="${open === r.id}"><strong>${esc(r.name)}</strong>
-      <span>${r.age} سنة، ${esc(r.district)}${r.last ? '' : '، آخر عمرة: ' + esc(r.umrah)}</span>${badges}</button>
+      <span>${r.age} سنة، ${esc(r.district)}${r.last ? '' : '، آخر عمرة: ' + esc(r.lastText)}</span>${badges}</button>
     <button class="btn ${r.last ? 'line' : ''}" data-act="mark">${r.last ? 'تم مرة أخرى' : 'تم'}</button>${details}</article>`;
 }
 
@@ -231,7 +245,7 @@ function renderReports() {
   bars('ca', [['أقل من 15', 0, 14], ['15 إلى 24', 15, 24], ['25 إلى 39', 25, 39], ['40 إلى 59', 40, 59], ['60 فأكثر', 60, 200]]
     .map(([t, lo, hi]) => [t, count(r => r.age >= lo && r.age <= hi)]), n);
   bars('cg', [['ذكور', count(r => r.gender === 'ذكر')], ['إناث', count(r => r.gender === 'أنثى')]], n);
-  bars('ct', group(all.flatMap(r => r.trips)).sort((a, b) => b[0].localeCompare(a[0])).map(([d, c]) => [hijri(d), c]));
+  bars('ct', group(all.flatMap(r => r.trips)).sort((a, b) => b[0].localeCompare(a[0])).map(([d, c]) => [`${ago(d)} (${hijri(d)})`, c]));
 }
 
 function render() {
