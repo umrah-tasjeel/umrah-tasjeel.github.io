@@ -11,9 +11,9 @@
 <meta property="og:image" content="https://umrah-tasjeel.github.io/icon-512.png">
 <title>التسجيل للعمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
-<body>
+<body class="signup">
 <header class="hero">
   <img src="icon.svg?v=9" alt="">
   <h1 id="title"></h1>
@@ -32,9 +32,9 @@
 
   <form id="form" novalidate hidden>
     <section class="card">
-      <h2>نوع التسجيل</h2>
+      <h2>اختر نوع التسجيل</h2>
       <div class="field" id="f-kind">
-        <div class="seg">
+        <div class="seg kindpick">
           <label><input type="radio" name="kind" value="عزاب">عزاب</label>
           <label><input type="radio" name="kind" value="عوائل">عائلة</label>
         </div></div>
@@ -122,7 +122,13 @@ function drawPeople() {
   $('less').disabled = size <= 2;
   $('plus').disabled = size >= MAX;
 }
-document.querySelectorAll('[name=kind]').forEach(r => r.onchange = () => { clearErrors(); drawPeople(); });
+// لون الصفحة كلها يتبع الاختيار
+const paint = () => {
+  const color = { عزاب: '#2f6fb0', عوائل: '#2e8b57' }[radio('kind')];
+  color ? document.documentElement.style.setProperty('--brand', color) : document.documentElement.style.removeProperty('--brand');
+  document.querySelector('meta[name=theme-color]').content = color || '#28547f';
+};
+document.querySelectorAll('[name=kind]').forEach(r => r.onchange = () => { clearErrors(); paint(); drawPeople(); });
 $('plus').onclick = () => { size++; drawPeople(); };
 $('less').onclick = () => {
   if ($('name' + (size - 1)).value.trim() && !confirm(`حذف خانات الفرد ${size}؟`)) return;
@@ -197,6 +203,7 @@ $('again').onclick = () => {
   $('form').reset();
   $('people').innerHTML = '';
   size = 2;
+  paint();
   $('f-other').hidden = true;
   drawPeople();
   show('form');

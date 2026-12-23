@@ -68,6 +68,15 @@ input::placeholder{color:#8d9892}
 .done h2{color:var(--ink);font-size:1.3rem;margin-bottom:6px}
 .done .btn{margin-top:22px}
 
+body.signup{background:color-mix(in srgb,var(--brand) 13%,#fbfbf9)}
+.kindpick label{min-height:64px;font-size:1.25rem;font-weight:700;border-width:2px}
+.kindpick label:nth-child(1){--c:#2f6fb0}
+.kindpick label:nth-child(2){--c:#2e8b57}
+.kindpick label{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+.kindpick label:has(:checked){background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.kindpick label:has(:checked)::after{content:"✓";margin-inline-start:8px}
+.bad .kindpick label{border-color:var(--bad)!important}
+
 /* لوحة المنظّم */
 .top{background:var(--art),var(--brand);color:#fff;border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:5}
 .top>div{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
