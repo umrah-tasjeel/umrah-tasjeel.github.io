@@ -6,164 +6,256 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>لوحة منظّم العمرة</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-<header><h1>🕋 لوحة المنظّم</h1><p>المسجّلون للعمرة</p></header>
-<main class="wide">
-  <form class="card" id="login" hidden style="max-width:420px;margin:0 auto">
-    <label for="key">رمز الدخول</label>
-    <input id="key" type="password" autocomplete="current-password">
+<p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
+
+<main class="page" id="loginPage" hidden>
+  <form class="card login" id="login">
+    <h1>لوحة منظّم العمرة</h1>
+    <div class="field"><label for="key">رمز الدخول</label>
+      <input id="key" type="password" autocomplete="current-password"></div>
     <p class="err" id="err" role="alert"></p>
-    <button class="full">دخول</button>
+    <button class="btn wide">دخول</button>
   </form>
-
-  <div id="app" hidden>
-    <div class="bar">
-      <button id="share">نسخ رابط التسجيل</button>
-      <button class="ghost" id="reload">تحديث</button>
-      <button class="ghost" id="excel">تصدير إلى Excel</button>
-      <button class="ghost" id="change">تغيير الرمز</button>
-      <button class="ghost" id="logout">خروج</button>
-    </div>
-
-    <form class="card" id="newkey" hidden style="max-width:420px">
-      <label for="k1">الرمز الجديد (6 خانات أو أكثر)</label>
-      <input id="k1" type="password" autocomplete="new-password">
-      <label for="k2">أعد كتابته</label>
-      <input id="k2" type="password" autocomplete="new-password">
-      <p class="err" id="kerr" role="alert"></p>
-      <button class="full">حفظ الرمز</button>
-    </form>
-
-    <div class="card">
-      <div class="filters">
-        <div><label for="q">بحث</label><input id="q" placeholder="اسم / جوال / هوية"></div>
-        <div><label for="fd">الحي</label><select id="fd"></select></div>
-        <div><label for="fg">الجنس</label><select id="fg"><option value="">الكل</option><option>ذكر</option><option>أنثى</option></select></div>
-        <div><label for="a1">العمر من</label><input id="a1" type="number" min="1" max="120"></div>
-        <div><label for="a2">العمر إلى</label><input id="a2" type="number" min="1" max="120"></div>
-        <div><label for="fu">آخر عمرة</label><select id="fu">
-          <option value="">الكل</option>
-          <option value="never">لم يعتمر أبداً</option>
-          <option value="unknown">كتابة غير واضحة</option>
-          <option value="y0">اعتمر هذه السنة</option>
-          <option value="o1">لم يعتمر منذ سنة أو أكثر</option>
-          <option value="o3">لم يعتمر منذ 3 سنوات أو أكثر</option>
-          <option value="o5">لم يعتمر منذ 5 سنوات أو أكثر</option>
-        </select></div>
-        <div><label for="sort">الترتيب</label><select id="sort">
-          <option value="new">الأحدث تسجيلاً</option>
-          <option value="umrah">الأبعد عهداً بالعمرة</option>
-          <option value="old">الأكبر سناً</option>
-          <option value="name">الاسم</option>
-        </select></div>
-        <div style="align-self:end"><button class="ghost" id="clear" style="width:100%">مسح الفلاتر</button></div>
-      </div>
-    </div>
-
-    <p class="hint">الإحصائيات والقائمة تتغير حسب الفلاتر المختارة.</p>
-    <div class="nums" id="nums"></div>
-    <div class="charts">
-      <div class="card"><h2>حسب الحي</h2><div id="cd"></div></div>
-      <div class="card"><h2>حسب العمر</h2><div id="ca"></div></div>
-      <div class="card"><h2>حسب آخر عمرة</h2><div id="cu"></div></div>
-    </div>
-
-    <div class="card scroll">
-      <table>
-        <thead><tr><th>#</th><th>الاسم</th><th>الجنس</th><th>العمر</th><th>الجوال</th><th>رقم الهوية</th><th>الحي</th><th>آخر عمرة</th><th>تاريخ التسجيل</th><th></th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-  </div>
 </main>
 
-<script src="config.js?v=2"></script>
-<script src="common.js?v=2"></script>
+<div id="app" hidden>
+  <div class="top"><div>
+    <h1>سجل المعتمرين</h1>
+    <nav class="nav">
+      <button data-page="names">الأسماء</button>
+      <button data-page="reports">التقارير</button>
+      <button data-page="more">المزيد</button>
+    </nav>
+  </div></div>
+
+  <main class="page" id="names">
+    <div class="tabs" id="tabs"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="ابحث بالاسم أو الجوال أو الهوية" aria-label="بحث">
+      <button class="btn line" id="showFilters" aria-expanded="false">تصفية</button>
+    </div>
+    <div class="card filters" id="filters" hidden>
+      <div class="field"><label for="fd">الحي</label><select id="fd"></select></div>
+      <div class="field"><label for="fg">الجنس</label><select id="fg"><option value="">الكل</option><option>ذكر</option><option>أنثى</option></select></div>
+      <div class="field"><label for="a1">العمر من</label><input id="a1" inputmode="numeric"></div>
+      <div class="field"><label for="a2">العمر إلى</label><input id="a2" inputmode="numeric"></div>
+      <div class="field"><label for="fu">آخر عمرة</label><select id="fu">
+        <option value="">الكل</option>
+        <option value="never">لم يعتمر أبداً</option>
+        <option value="y0">خلال سنة</option>
+        <option value="o1">قبل سنة أو أكثر</option>
+        <option value="o3">قبل 3 سنوات أو أكثر</option>
+        <option value="o5">قبل 5 سنوات أو أكثر</option>
+        <option value="unknown">كتابة غير واضحة</option>
+      </select></div>
+      <div class="field"><label for="fr">التكرار</label><select id="fr">
+        <option value="">الكل</option><option value="rep">المكرر فقط</option><option value="once">بدون المكرر</option>
+      </select></div>
+      <div class="field"><label for="sort">الترتيب</label><select id="sort">
+        <option value="umrah">الأولى بالعمرة</option>
+        <option value="new">الأحدث تسجيلاً</option>
+        <option value="old">الأكبر سناً</option>
+        <option value="name">الاسم</option>
+      </select></div>
+      <button class="btn line" id="clear">مسح التصفية</button>
+    </div>
+    <div class="count"><label><input type="checkbox" id="all"><span>تحديد الكل</span></label><span class="mute" id="count"></span></div>
+    <div id="list"></div>
+  </main>
+
+  <main class="page" id="reports" hidden>
+    <div class="tabs" id="scope"></div>
+    <div class="tiles" id="tiles"></div>
+    <section class="card report"><h2>الأحياء</h2><p class="mute">اضغط على الحي لعرض أسماء سكانه</p><div id="cd"></div></section>
+    <section class="card report"><h2>آخر عمرة</h2><div id="cu"></div></section>
+    <section class="card report"><h2>الأعمار</h2><div id="ca"></div></section>
+    <section class="card report"><h2>الجنس</h2><div id="cg"></div></section>
+    <section class="card report"><h2>الحملات السابقة</h2><p class="mute">عدد من وضعت لهم «تم» في كل تاريخ</p><div id="ct"></div></section>
+  </main>
+
+  <main class="page" id="more" hidden>
+    <section class="card set" id="samples" hidden><h2>الأسماء التجريبية</h2><p class="mute">أسماء غير حقيقية للتجربة. حذفها لا يمس المسجّلين الحقيقيين.</p>
+      <button class="btn red" id="delSamples"></button></section>
+    <section class="card set"><h2>رابط التسجيل</h2><p class="mute">أرسله لمن يريد تسجيل اسمه</p>
+      <div class="acts"><button class="btn" id="share">نسخ الرابط</button><a class="btn line" id="wa" target="_blank" rel="noopener noreferrer">إرسال بالواتساب</a></div></section>
+    <section class="card set"><h2>ملف Excel</h2><p class="mute">ينزّل الأسماء المعروضة في صفحة الأسماء بعد التصفية</p>
+      <button class="btn line" id="excel">تنزيل الملف</button></section>
+    <form class="card set" id="newkey"><h2>تغيير رمز الدخول</h2>
+      <div class="field"><label for="k1">الرمز الجديد (6 خانات أو أكثر)</label><input id="k1" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="k2">أعد كتابته</label><input id="k2" type="password" autocomplete="new-password"></div>
+      <p class="err" id="kerr" role="alert" style="margin:8px 0"></p>
+      <button class="btn line">حفظ الرمز</button></form>
+    <button class="btn red" id="logout">خروج من هذا الجهاز</button>
+  </main>
+
+  <div class="float" id="float" hidden><div>
+    <b id="selCount"></b>
+    <button class="btn line" id="unselect">إلغاء</button>
+    <button class="btn" id="markSel">تم للمحددين</button>
+  </div></div>
+</div>
+
+<dialog id="dlg">
+  <form id="dform">
+    <h2>تمت العمرة</h2>
+    <p class="mute" id="dwho"></p>
+    <div class="field" style="margin-top:14px"><label for="date">تاريخ العمرة</label><input id="date" type="date" required></div>
+    <p class="mute" id="hijri" style="margin-top:6px"></p>
+    <p class="err" id="derr" role="alert"></p>
+    <div class="acts"><button class="btn" id="dsave">حفظ «تم»</button><button class="btn line" type="button" id="dcancel">إلغاء</button></div>
+  </form>
+</dialog>
+
+<script src="config.js?v=5"></script>
+<script src="common.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
-const FILTERS = ['q', 'fd', 'fg', 'a1', 'a2', 'fu'];
-let all = [], shown = [], key = '';
+const FILTERS = ['fd', 'fg', 'a1', 'a2', 'fu', 'fr'];
+const TABS = [['wait', 'بالانتظار'], ['done', 'تم'], ['all', 'الكل']];
+const YEAR = 354 * 864e5;
+let all = [], shown = [], key = '', tab = 'wait', scope = 'all', open = '', marking = [];
+const picked = new Set();
 
-// السنوات المنقضية منذ آخر عمرة = ما كتبه عند التسجيل + ما مضى بعده
-function yearsAgo(r) {
-  const n = readUmrah(r.umrah, r.at);
-  return n === null ? null : n + Math.floor((Date.now() - r.at) / (354 * 864e5));
+const inTab = (r, t) => t === 'all' || (t === 'done') === r.trips.length > 0;
+const isSample = r => r.id.startsWith('sample-');
+const plain = s => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, '');
+const hijri = d => new Date(d).toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// يجهّز كل شخص: رحلاته معنا، وكم سنة مضت على آخر عمرة، وهل هو مكرر
+function prepare(rows) {
+  const names = {};
+  rows.forEach(r => names[plain(r.name)] = (names[plain(r.name)] || 0) + 1);
+  rows.forEach(r => {
+    r.trips = r.trips ? r.trips.split(',') : [];
+    r.last = r.trips[r.trips.length - 1] || '';
+    const said = readUmrah(r.umrah, r.at);
+    r.years = r.last ? Math.max(0, Math.floor((Date.now() - new Date(r.last)) / YEAR))
+      : said === null ? null : said + Math.floor((Date.now() - r.at) / YEAR);
+    r.sameName = names[plain(r.name)] > 1;
+    r.repeat = !!r.again || r.sameName;
+  });
+  return rows;
 }
 
 function matches(r) {
-  const q = toLatin($('q').value.trim()), u = $('fu').value;
-  if (q && !(r.name.includes(q) || r.phone.includes(q) || r.nid.includes(q))) return false;
+  const q = toLatin($('q').value.trim()), u = $('fu').value, n = id => +toLatin($(id).value);
+  if (q && !(plain(r.name).includes(plain(q)) || r.phone.includes(q) || r.nid.includes(q))) return false;
   if ($('fd').value && r.district !== $('fd').value) return false;
   if ($('fg').value && r.gender !== $('fg').value) return false;
-  if ($('a1').value && r.age < +$('a1').value) return false;
-  if ($('a2').value && r.age > +$('a2').value) return false;
+  if (n('a1') && r.age < n('a1')) return false;
+  if (n('a2') && r.age > n('a2')) return false;
+  if ($('fr').value && r.repeat !== ($('fr').value === 'rep')) return false;
   if (u === 'never') return r.years === Infinity;
   if (u === 'unknown') return r.years === null;
   if (u === 'y0') return r.years === 0;
-  // "منذ N سنوات أو أكثر" تشمل من لم يعتمر أبداً
-  if (u[0] === 'o') return r.years !== null && r.years >= +u.slice(1);
+  // "قبل N سنوات أو أكثر" تشمل من لم يعتمر أبداً
+  if (u) return r.years !== null && r.years >= +u.slice(1);
   return true;
 }
 
+const rank = r => r.years === null ? -1 : r.years;
 const order = {
+  umrah: (a, b) => rank(a) === rank(b) ? a.at - b.at : rank(b) - rank(a),
   new: (a, b) => b.at - a.at,
-  umrah: (a, b) => (b.years ?? -1) - (a.years ?? -1) || 0,
   old: (a, b) => b.age - a.age,
   name: (a, b) => a.name.localeCompare(b.name, 'ar')
 };
 
-function chart(el, pairs) {
-  const max = Math.max(1, ...pairs.map(p => p[1]));
-  $(el).innerHTML = pairs.map(([label, n]) =>
-    `<div class="hb"><span>${esc(label)}</span><div><i style="width:${n / max * 100}%"></i></div><b>${n}</b></div>`
-  ).join('') || '<p class="hint">لا توجد بيانات</p>';
+const tabsHtml = (rows, now) => TABS.map(([id, t]) =>
+  `<button data-tab="${id}" aria-pressed="${id === now}">${t}<b>${rows.filter(r => inTab(r, id)).length}</b></button>`).join('');
+
+function card(r) {
+  const badges = [
+    isSample(r) && '<span class="badge" style="background:var(--bg)">مثال</span>',
+    r.last && `<span class="badge ok">تم · ${hijri(r.last)}</span>`,
+    r.again && `<span class="badge rep">${r.last && r.again >= r.last ? 'مكرر: اعتمر وطلب مرة ثانية' : 'مكرر: سجّل أكثر من مرة'}</span>`,
+    r.sameName && '<span class="badge rep">الاسم موجود مرتين</span>'
+  ].filter(Boolean).join('');
+  const details = open !== r.id ? '' : `<div class="more"><dl>
+      <div><dt>الجوال</dt><dd dir="ltr" style="text-align:right">${esc(r.phone)}</dd></div>
+      <div><dt>رقم الهوية</dt><dd>${esc(r.nid)}</dd></div>
+      <div><dt>كتب عن آخر عمرة</dt><dd>${esc(r.umrah)}</dd></div>
+      <div><dt>تاريخ التسجيل</dt><dd>${hijri(r.at)}</dd></div>
+      ${r.trips.length ? `<div><dt>اعتمر معنا</dt><dd>${r.trips.map(hijri).join('<br>')}</dd></div>` : ''}
+      ${r.again ? `<div><dt>آخر طلب</dt><dd>${hijri(r.again)}</dd></div>` : ''}
+    </dl><div class="acts">
+      ${isSample(r) ? '' : `<a class="btn line" target="_blank" rel="noopener noreferrer" href="https://wa.me/966${esc(r.phone.slice(1))}">واتساب</a>`}
+      ${r.last ? '<button class="btn line" data-act="undo">تراجع عن «تم»</button>' : ''}
+      <button class="btn red" data-act="del">حذف</button></div></div>`;
+  return `<article class="card person ${picked.has(r.id) ? 'on' : ''}" data-id="${esc(r.id)}">
+    <label><input type="checkbox" data-act="pick" aria-label="تحديد ${esc(r.name)}" ${picked.has(r.id) ? 'checked' : ''}></label>
+    <button class="who" data-act="open" aria-expanded="${open === r.id}"><strong>${esc(r.name)}</strong>
+      <span>${r.age} سنة، ${esc(r.district)}${r.last ? '' : '، آخر عمرة: ' + esc(r.umrah)}</span>${badges}</button>
+    <button class="btn ${r.last ? 'line' : ''}" data-act="mark">${r.last ? 'تم مرة أخرى' : 'تم'}</button>${details}</article>`;
+}
+
+function renderNames() {
+  const found = all.filter(matches);
+  shown = found.filter(r => inTab(r, tab)).sort(order[$('sort').value]);
+  $('tabs').innerHTML = tabsHtml(found, tab);
+  const active = FILTERS.filter(f => $(f).value).length;
+  $('showFilters').textContent = active ? `تصفية (${active})` : 'تصفية';
+  $('count').textContent = `${shown.length} من ${all.length}`;
+  $('list').innerHTML = shown.map(card).join('') || `<div class="card empty"><p>${
+    !all.length ? 'لا يوجد مسجّلون بعد. انسخ رابط التسجيل من «المزيد» وأرسله.' : 'لا توجد أسماء هنا بهذه التصفية.'}</p></div>`;
+  $('all').checked = shown.length > 0 && shown.every(r => picked.has(r.id));
+  $('float').hidden = !picked.size || $('names').hidden;
+  $('selCount').textContent = `المحدد: ${picked.size}`;
+}
+
+function bars(el, pairs, total, clickable) {
+  const max = Math.max(1, ...pairs.map(p => p[1])), tag = clickable ? 'button' : 'div';
+  $(el).innerHTML = pairs.map(([t, n]) => `<${tag} class="bar" ${clickable ? `data-d="${esc(t)}"` : ''}><span>${esc(t)}</span>
+    <span><i class="${n ? '' : 'zero'}" style="width:${n / max * 100}%"></i></span>
+    <span><b>${n}</b>${total ? ` <em>${Math.round(n / total * 100)}%</em>` : ''}</span></${tag}>`).join('') || '<p class="mute">لا توجد بيانات بعد</p>';
+}
+
+function renderReports() {
+  const rows = all.filter(r => inTab(r, scope)), n = rows.length, count = f => rows.filter(f).length;
+  const group = list => Object.entries(list.reduce((o, x) => (o[x] = (o[x] || 0) + 1, o), {}));
+  $('scope').innerHTML = tabsHtml(all, scope);
+  $('tiles').innerHTML = [
+    ['عدد الأسماء', n],
+    ['لم يعتمروا أبداً', count(r => r.years === Infinity)],
+    ['مكرر', count(r => r.repeat)],
+    ['متوسط العمر', n ? Math.round(rows.reduce((s, r) => s + r.age, 0) / n) : 0]
+  ].map(([t, v]) => `<div class="card tile"><b>${v}</b><span class="mute">${t}</span></div>`).join('');
+  bars('cd', group(rows.map(r => r.district)).sort((a, b) => b[1] - a[1]), n, true);
+  bars('cu', [['لم يعتمر أبداً', count(r => r.years === Infinity)], ['5 سنوات فأكثر', count(r => r.years >= 5 && r.years !== Infinity)],
+    ['3 إلى 4 سنوات', count(r => r.years === 3 || r.years === 4)], ['سنة إلى سنتين', count(r => r.years === 1 || r.years === 2)],
+    ['خلال سنة', count(r => r.years === 0)], ['غير واضح', count(r => r.years === null)]], n);
+  bars('ca', [['أقل من 15', 0, 14], ['15 إلى 24', 15, 24], ['25 إلى 39', 25, 39], ['40 إلى 59', 40, 59], ['60 فأكثر', 60, 200]]
+    .map(([t, lo, hi]) => [t, count(r => r.age >= lo && r.age <= hi)]), n);
+  bars('cg', [['ذكور', count(r => r.gender === 'ذكر')], ['إناث', count(r => r.gender === 'أنثى')]], n);
+  bars('ct', group(all.flatMap(r => r.trips)).sort((a, b) => b[0].localeCompare(a[0])).map(([d, c]) => [hijri(d), c]));
 }
 
 function render() {
-  shown = all.filter(matches).sort(order[$('sort').value]);
-  const count = f => shown.filter(f).length;
-  const avg = shown.length ? Math.round(shown.reduce((s, r) => s + r.age, 0) / shown.length) : 0;
-
-  $('nums').innerHTML = [
-    ['العدد', shown.length],
-    ['ذكور', count(r => r.gender === 'ذكر')],
-    ['إناث', count(r => r.gender === 'أنثى')],
-    ['لم يعتمروا أبداً', count(r => r.years === Infinity)],
-    ['متوسط العمر', avg]
-  ].map(([t, n]) => `<div class="num"><b>${n}</b><span>${t}</span></div>`).join('');
-
-  const byDistrict = {};
-  shown.forEach(r => byDistrict[r.district] = (byDistrict[r.district] || 0) + 1);
-  chart('cd', Object.entries(byDistrict).sort((a, b) => b[1] - a[1]));
-
-  chart('ca', [['أقل من 15', 0, 14], ['15 – 24', 15, 24], ['25 – 39', 25, 39], ['40 – 59', 40, 59], ['60 فأكثر', 60, 200]]
-    .map(([t, lo, hi]) => [t, count(r => r.age >= lo && r.age <= hi)]));
-
-  chart('cu', [['لم يعتمر', count(r => r.years === Infinity)], ['هذه السنة', count(r => r.years === 0)],
-    ['قبل 1 – 2 سنة', count(r => r.years === 1 || r.years === 2)],
-    ['قبل 3 – 4', count(r => r.years === 3 || r.years === 4)],
-    ['5 فأكثر', count(r => r.years >= 5 && r.years !== Infinity)],
-    ['غير واضح', count(r => r.years === null)]]);
-
-  $('rows').innerHTML = shown.map((r, i) => `<tr>
-    <td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.gender)}</td><td>${r.age}</td>
-    <td><a dir="ltr" target="_blank" rel="noopener noreferrer" href="https://wa.me/966${esc(r.phone.slice(1))}">${esc(r.phone)}</a></td>
-    <td>${esc(r.nid)}</td><td>${esc(r.district)}</td><td>${esc(r.umrah)}</td>
-    <td>${new Date(r.at).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn')}</td>
-    <td><button class="del" data-id="${esc(r.id)}">حذف</button></td></tr>`
-  ).join('') || '<tr><td colspan="10">لا يوجد مسجّلون</td></tr>';
+  renderNames();
+  renderReports();
+  const n = all.filter(isSample).length;
+  $('samples').hidden = !n;
+  $('delSamples').textContent = `حذف الأسماء التجريبية (${n})`;
 }
 
+function go(page) {
+  ['names', 'reports', 'more'].forEach(p => $(p).hidden = p !== page);
+  document.querySelectorAll('[data-page]').forEach(b => b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  render();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { go(b.dataset.page); load().catch(e => alert(e.message)); });
+
 async function load() {
-  const out = await api({ action: 'list', key });
-  all = out.rows;
-  all.forEach(r => r.years = yearsAgo(r));
+  all = prepare((await api({ action: 'list', key })).rows);
+  [...picked].forEach(id => all.some(r => r.id === id) || picked.delete(id));
   const chosen = $('fd').value;
-  $('fd').innerHTML = '<option value="">كل الأحياء</option>' +
-    [...new Set(all.map(r => r.district))].sort((a, b) => a.localeCompare(b, 'ar')).map(d => `<option>${esc(d)}</option>`).join('');
+  $('fd').innerHTML = '<option value="">الكل</option>' + [...new Set(all.map(r => r.district))]
+    .sort((a, b) => a.localeCompare(b, 'ar')).map(d => `<option>${esc(d)}</option>`).join('');
   $('fd').value = chosen;
   if ($('fd').selectedIndex < 0) $('fd').value = '';
   render();
@@ -173,18 +265,92 @@ async function enter() {
   try {
     await load();
     localStorage.setItem('umrahKey', key);
-    $('login').hidden = true;
+    $('loginPage').hidden = true;
     $('app').hidden = false;
+    go('names');
   } catch (e) {
-    $('login').hidden = false;
-    $('app').hidden = true;
+    $('loginPage').hidden = false;
     $('err').textContent = e.message;
   }
+  $('wait').hidden = true;
 }
 
 const readKey = id => toLatin($(id).value.trim());
-$('login').onsubmit = e => { e.preventDefault(); key = readKey('key'); enter(); };
-$('change').onclick = () => { $('newkey').hidden = !$('newkey').hidden; $('newkey').reset(); $('kerr').textContent = ''; };
+$('login').onsubmit = e => { e.preventDefault(); $('err').textContent = ''; key = readKey('key'); enter(); };
+$('logout').onclick = () => { localStorage.removeItem('umrahKey'); location.reload(); };
+
+$('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; picked.clear(); renderNames(); } };
+$('scope').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { scope = b.dataset.tab; renderReports(); } };
+$('cd').onclick = e => {
+  const b = e.target.closest('[data-d]');
+  if (!b) return;
+  resetFilters();
+  $('fd').value = b.dataset.d;
+  tab = scope;
+  go('names');
+};
+function resetFilters() { [...FILTERS, 'q'].forEach(f => $(f).value = ''); picked.clear(); }
+[...FILTERS, 'q', 'sort'].forEach(f => $(f).oninput = () => { picked.clear(); renderNames(); });
+$('clear').onclick = () => { resetFilters(); renderNames(); };
+$('showFilters').onclick = () => { const h = $('filters').hidden = !$('filters').hidden; $('showFilters').setAttribute('aria-expanded', !h); };
+$('all').onchange = e => { shown.forEach(r => e.target.checked ? picked.add(r.id) : picked.delete(r.id)); renderNames(); };
+$('unselect').onclick = () => { picked.clear(); renderNames(); };
+$('markSel').onclick = () => askDate([...picked]);
+
+$('list').onclick = async e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const id = el.closest('[data-id]').dataset.id, r = all.find(x => x.id === id), act = el.dataset.act;
+  if (act === 'pick') { picked.has(id) ? picked.delete(id) : picked.add(id); return renderNames(); }
+  if (act === 'open') { open = open === id ? '' : id; return renderNames(); }
+  if (act === 'mark') return askDate([id]);
+  if (act === 'undo' && !confirm(`التراجع عن «تم» بتاريخ ${hijri(r.last)} لـ ${r.name}؟`)) return;
+  if (act === 'del' && !confirm(`حذف ${r.name} نهائياً؟`)) return;
+  el.disabled = true;
+  try { await api(act === 'undo' ? { action: 'unmark', key, id } : { action: 'remove', key, ids: [id] }); await load(); }
+  catch (x) { el.disabled = false; alert(x.message); }
+};
+
+function askDate(ids) {
+  marking = ids;
+  $('dwho').textContent = ids.length === 1 ? all.find(r => r.id === ids[0]).name : `عدد الأشخاص: ${ids.length}`;
+  const now = new Date();
+  $('date').value = $('date').max = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $('derr').textContent = '';
+  $('date').oninput();
+  $('dlg').showModal();
+}
+$('date').oninput = () => $('hijri').textContent = $('date').value ? 'الموافق ' + hijri($('date').value) : '';
+$('dcancel').onclick = () => $('dlg').close();
+$('dform').onsubmit = async e => {
+  e.preventDefault();
+  $('dsave').disabled = true;
+  try {
+    await api({ action: 'mark', key, ids: marking, date: $('date').value });
+    picked.clear();
+    await load();
+    $('dlg').close();
+  } catch (x) { $('derr').textContent = x.message; }
+  $('dsave').disabled = false;
+};
+
+$('delSamples').onclick = async e => {
+  if (!confirm('حذف كل الأسماء التجريبية؟')) return;
+  e.target.disabled = true;
+  e.target.textContent = 'جارٍ الحذف…';
+  try { await api({ action: 'remove', key, ids: all.filter(isSample).map(r => r.id) }); await load(); }
+  catch (x) { alert(x.message); render(); }
+  e.target.disabled = false;
+};
+
+const link = new URL('./', location.href).href;
+$('wa').href = 'https://wa.me/?text=' + encodeURIComponent('للتسجيل في العمرة:\n' + link);
+$('share').onclick = async () => {
+  try { await navigator.clipboard.writeText(link); $('share').textContent = 'تم النسخ'; }
+  catch { prompt('رابط التسجيل', link); }
+  setTimeout(() => $('share').textContent = 'نسخ الرابط', 2000);
+};
+
 $('newkey').onsubmit = async e => {
   e.preventDefault();
   const a = readKey('k1');
@@ -195,39 +361,19 @@ $('newkey').onsubmit = async e => {
     await api({ action: 'setkey', key, newKey: a });
     key = a;
     localStorage.setItem('umrahKey', key);
-    $('newkey').hidden = true;
+    $('newkey').reset();
     alert('تم تغيير الرمز');
   } catch (x) { $('kerr').textContent = x.message; }
 };
-$('logout').onclick = () => { localStorage.removeItem('umrahKey'); location.reload(); };
-$('reload').onclick = () => load().catch(e => alert(e.message));
-$('clear').onclick = () => { FILTERS.forEach(f => $(f).value = ''); render(); };
-[...FILTERS, 'sort'].forEach(f => $(f).oninput = render);
 
-$('share').onclick = async () => {
-  const link = new URL('./', location.href).href;
-  try { await navigator.clipboard.writeText(link); $('share').textContent = 'تم النسخ ✓'; }
-  catch { prompt('رابط التسجيل', link); }
-  setTimeout(() => $('share').textContent = 'نسخ رابط التسجيل', 2000);
-};
-
-$('rows').onclick = async e => {
-  const id = e.target.dataset.id;
-  if (!id) return;
-  const r = all.find(x => x.id === id);
-  if (!confirm(`حذف تسجيل ${r.name}؟`)) return;
-  try { await api({ action: 'remove', key, id }); await load(); }
-  catch (x) { alert(x.message); }
-};
-
-// تصدير القائمة المعروضة (بعد الفلترة) بصيغة CSV يفتحها Excel
 $('excel').onclick = () => {
   const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
   const text = v => '"=""' + v + '"""'; // يحافظ على الصفر في أول الجوال
-  const lines = [['الاسم', 'الجنس', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'آخر عمرة'].map(cell).join(',')]
-    .concat(shown.map(r => [cell(r.name), cell(r.gender), cell(r.age), text(r.phone), text(r.nid), cell(r.district), cell(r.umrah)].join(',')));
+  const lines = [['الاسم', 'الجنس', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر'].map(cell).join(',')]
+    .concat(shown.map(r => [cell(r.name), cell(r.gender), cell(r.age), text(r.phone), text(r.nid), cell(r.district), cell(r.umrah),
+      cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : '')].join(',')));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = 'المعتمرون.csv';
   a.click();
   URL.revokeObjectURL(a.href);
@@ -237,7 +383,7 @@ $('excel').onclick = () => {
 const fromLink = new URLSearchParams(location.hash.slice(1)).get('k');
 if (fromLink) history.replaceState(null, '', location.pathname);
 key = fromLink || localStorage.getItem('umrahKey') || '';
-if (key) enter(); else $('login').hidden = false;
+if (key) enter(); else { $('wait').hidden = true; $('loginPage').hidden = false; }
 </script>
 </body>
 </html>
