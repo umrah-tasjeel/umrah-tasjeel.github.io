@@ -6,38 +6,43 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#1f6b57">
-<meta property="og:title" content="التسجيل للعمرة">
+<meta property="og:title" content="التسجيل في عمرة شعبان ورمضان">
 <meta property="og:description" content="سجّل بياناتك ونتواصل معك عند توفر حملة">
 <meta property="og:image" content="https://umrah-tasjeel.github.io/icon-512.png">
 <title>التسجيل للعمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="hero">
   <img src="icon.svg" alt="">
-  <h1>التسجيل للعمرة</h1>
-  <p>سجّل بياناتك مرة واحدة، ونتواصل معك عند توفر حملة</p>
+  <h1 id="title"></h1>
+  <p id="sub"></p>
 </header>
 <main class="reg">
+  <section id="terms">
+    <div class="card">
+      <h2>الشروط</h2>
+      <ol class="terms" id="termList"></ol>
+    </div>
+    <label class="card agree"><input type="checkbox" id="agree"><span>قرأت الشروط وأوافق عليها</span></label>
+    <p class="err" id="terr" role="alert"></p>
+    <button class="btn wide" id="next">التالي</button>
+  </section>
 
-  <form id="form" novalidate>
+  <form id="form" novalidate hidden>
     <section class="card">
-      <h2>بياناتك</h2>
-      <div class="field"><label for="name">الاسم الرباعي</label>
-        <input id="name" autocomplete="name" maxlength="80"></div>
-      <div class="field" id="f-gender"><span class="lbl">الجنس</span>
+      <h2>نوع التسجيل</h2>
+      <div class="field" id="f-kind">
         <div class="seg">
-          <label><input type="radio" name="gender" value="ذكر">ذكر</label>
-          <label><input type="radio" name="gender" value="أنثى">أنثى</label>
+          <label><input type="radio" name="kind" value="عزاب">عزاب</label>
+          <label><input type="radio" name="kind" value="عوائل">عوائل</label>
         </div></div>
-      <div class="two">
-        <div class="field"><label for="age">العمر</label>
-          <input id="age" inputmode="numeric" maxlength="3"></div>
-        <div class="field"><label for="nid">رقم الهوية أو الإقامة</label>
-          <input id="nid" inputmode="numeric" maxlength="10"></div>
-      </div>
+      <div class="field" id="f-size" hidden><span class="lbl">كم عددكم؟ احسب نفسك معهم</span>
+        <div class="step"><button type="button" id="less" aria-label="إنقاص">−</button><output id="size">2</output><button type="button" id="plus" aria-label="زيادة">+</button></div></div>
     </section>
+
+    <div id="people"></div>
 
     <section class="card">
       <h2>التواصل والسكن</h2>
@@ -51,12 +56,12 @@
 
     <section class="card">
       <h2>آخر عمرة</h2>
-      <div class="field"><label for="umrah">متى آخر مرة اعتمرت؟</label>
+      <div class="field"><label for="umrah" id="umrahLabel">متى آخر مرة اعتمرت؟</label>
         <input id="umrah" maxlength="60" placeholder="مثال: قبل سنتين، أو: ما اعتمرت"></div>
     </section>
 
     <p class="err" id="err" role="alert" style="margin-bottom:10px"></p>
-    <button class="btn wide" id="send">تسجيل</button>
+    <div class="acts"><button class="btn" id="send" style="flex:2">تسجيل</button><button class="btn line" type="button" id="back" style="flex:1">رجوع</button></div>
     <p class="mute" style="text-align:center;margin-top:12px">بياناتك لا يطّلع عليها إلا منظّم الحملة</p>
   </form>
 
@@ -64,55 +69,118 @@
     <div class="tick">✓</div>
     <h2 id="dt"></h2>
     <p class="mute" id="dp"></p>
-    <button class="btn line" id="again">تسجيل شخص آخر</button>
+    <button class="btn line" id="again">تسجيل جديد</button>
   </div>
 </main>
 
-<script src="config.js?v=6"></script>
-<script src="common.js?v=6"></script>
+<script src="config.js?v=8"></script>
+<script src="common.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id);
 const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+const radio = name => document.querySelector(`[name=${name}]:checked`)?.value || '';
+const MAX = 15;
+let size = 2;
+
+$('title').textContent = CAMPAIGN.title;
+$('sub').textContent = CAMPAIGN.note;
+$('termList').innerHTML = CAMPAIGN.terms.map(t => `<li>${esc(t)}</li>`).join('');
 $('district').innerHTML = opt('', 'اختر الحي') + DISTRICTS.map(d => opt(d, d)).join('') + opt('__other', 'حي آخر');
 $('district').onchange = () => $('f-other').hidden = $('district').value !== '__other';
 
-// يعرض الخطأ تحت الخانة نفسها وينتقل إليها
+// صفحتان: الشروط ثم البيانات. زر الرجوع في الجوال يعيد للشروط
+function show(step) {
+  ['terms', 'form', 'done'].forEach(x => $(x).hidden = x !== step);
+  scrollTo(0, 0);
+}
+$('next').onclick = () => {
+  $('terr').textContent = $('agree').checked ? '' : 'وافق على الشروط أولاً للمتابعة';
+  if (!$('agree').checked) return;
+  history.pushState('form', '');
+  show('form');
+};
+$('agree').onchange = () => $('terr').textContent = '';
+$('back').onclick = () => history.back();
+window.onpopstate = e => show(e.state === 'form' && $('agree').checked ? 'form' : 'terms');
+
+const personHtml = i => `<section class="card person-form" data-i="${i}">
+  <h2></h2>
+  <div class="field"><label for="name${i}">الاسم الرباعي</label>
+    <input id="name${i}" ${i ? '' : 'autocomplete="name"'} maxlength="80"></div>
+  <div class="field" id="f-gender${i}"><span class="lbl">الجنس</span>
+    <div class="seg">
+      <label><input type="radio" name="gender${i}" value="ذكر">ذكر</label>
+      <label><input type="radio" name="gender${i}" value="أنثى">أنثى</label>
+    </div></div>
+  <div class="field"><label for="age${i}">العمر</label><input id="age${i}" inputmode="numeric" maxlength="3"></div>
+</section>`;
+
+// يزيد خانات الأفراد أو ينقصها دون مسح ما كُتب
+function drawPeople() {
+  const family = radio('kind') === 'عوائل', n = family ? size : 1, box = $('people');
+  while (box.children.length < n) box.insertAdjacentHTML('beforeend', personHtml(box.children.length));
+  while (box.children.length > n) box.lastElementChild.remove();
+  [...box.children].forEach((x, i) => x.querySelector('h2').textContent = !i ? 'بياناتك' : `الفرد ${i + 1} من العائلة`);
+  $('f-size').hidden = !family;
+  $('size').textContent = size;
+  $('less').disabled = size <= 2;
+  $('plus').disabled = size >= MAX;
+  $('umrahLabel').textContent = family ? 'متى آخر مرة اعتمرتم؟' : 'متى آخر مرة اعتمرت؟';
+}
+document.querySelectorAll('[name=kind]').forEach(r => r.onchange = () => { clearErrors(); drawPeople(); });
+$('plus').onclick = () => { size++; drawPeople(); };
+$('less').onclick = () => {
+  if ($('name' + (size - 1)).value.trim() && !confirm(`حذف خانات الفرد ${size}؟`)) return;
+  size--;
+  drawPeople();
+};
+drawPeople();
+
+// يعرض الخطأ تحت الخانة نفسها وينتقل إلى أول خطأ
 function clearErrors() {
   document.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
   document.querySelectorAll('.field .err').forEach(x => x.remove());
   $('err').textContent = '';
 }
 function showError(id, text) {
-  const box = id === 'gender' ? $('f-gender') : $(id).closest('.field');
+  const box = $('f-' + id) || $(id).closest('.field');
   box.classList.add('bad');
   box.insertAdjacentHTML('beforeend', `<p class="err">${text}</p>`);
+  return box;
 }
 
 $('form').onsubmit = async e => {
   e.preventDefault();
   clearErrors();
-  const other = $('district').value === '__other';
+  const other = $('district').value === '__other', num = id => toLatin($(id).value).trim();
+  const people = [...$('people').children].map((_, i) => ({
+    name: $('name' + i).value.trim().replace(/\s+/g, ' '),
+    gender: radio('gender' + i),
+    age: num('age' + i) === '' ? NaN : Number(num('age' + i))
+  }));
   const d = {
-    name: $('name').value.trim().replace(/\s+/g, ' '),
-    gender: document.querySelector('[name=gender]:checked')?.value || '',
-    age: Number(toLatin($('age').value)),
+    kind: radio('kind'), people,
     phone: toLatin($('phone').value).replace(/[\s-]/g, '').replace(/^(\+?966|00966)0?/, '0'),
-    nid: toLatin($('nid').value).trim(),
     district: (other ? $('other').value : $('district').value).trim(),
     umrah: $('umrah').value.trim()
   };
   const problems = [
-    [nameParts(d.name) < 4, 'name', 'اكتب الاسم الرباعي: اسمك واسم الأب والجد والعائلة'],
-    [!d.gender, 'gender', 'اختر الجنس'],
-    [!(Number.isInteger(d.age) && d.age >= 1 && d.age <= 120), 'age', 'اكتب العمر'],
-    [!/^[12]\d{9}$/.test(d.nid), 'nid', '10 أرقام تبدأ بـ 1 أو 2'],
+    [!d.kind, 'kind', 'اختر عزاب أو عوائل'],
+    ...people.flatMap((p, i) => [
+      [nameParts(p.name) < 4, 'name' + i, 'اكتب الاسم الرباعي: الاسم واسم الأب والجد والعائلة'],
+      [!p.gender, 'gender' + i, 'اختر الجنس'],
+      [!(Number.isInteger(p.age) && p.age >= 1 && p.age <= 120), 'age' + i, 'اكتب العمر'],
+      [Number.isInteger(p.age) && p.age >= 1 && p.age < CAMPAIGN.minAge, 'age' + i, `التسجيل من عمر ${CAMPAIGN.minAge} سنة فأكثر`],
+      [p.name && people.findIndex(x => x.name === p.name) < i, 'name' + i, 'هذا الاسم مكتوب لفرد آخر']
+    ]),
     [!/^05\d{8}$/.test(d.phone), 'phone', '10 أرقام تبدأ بـ 05'],
     [!d.district, other ? 'other' : 'district', other ? 'اكتب اسم الحي' : 'اختر الحي'],
     [!d.umrah, 'umrah', 'اكتب متى آخر عمرة، أو: ما اعتمرت']
   ].filter(p => p[0]);
   if (problems.length) {
-    problems.forEach(p => showError(p[1], p[2]));
-    (problems[0][1] === 'gender' ? document.querySelector('[name=gender]') : $(problems[0][1])).focus();
+    const boxes = problems.map(p => showError(p[1], p[2]));
+    boxes[0].querySelector('input,select').focus({ preventScroll: true });
+    boxes[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
     return;
   }
 
@@ -120,11 +188,9 @@ $('form').onsubmit = async e => {
   $('send').textContent = 'جارٍ التسجيل…';
   try {
     const out = await api({ action: 'register', data: d });
-    $('dt').textContent = out.repeated ? 'أنت مسجّل عندنا من قبل' : 'تم تسجيلك';
-    $('dp').textContent = out.repeated ? 'وصلنا أنك ترغب في العمرة مرة أخرى، ونتواصل معك بإذن الله.' : 'نتواصل معك عند توفر حملة بإذن الله.';
-    $('form').hidden = true;
-    $('done').hidden = false;
-    scrollTo(0, 0);
+    $('dt').textContent = out.repeated ? 'أنت مسجّل عندنا من قبل' : people.length > 1 ? `تم تسجيل العائلة، عددكم ${people.length}` : 'تم تسجيلك';
+    $('dp').textContent = out.repeated ? 'وصلنا أنك ترغب في العمرة مرة أخرى، ونتواصل معك بإذن الله.' : 'نتواصل معك بإذن الله.';
+    show('done');
   } catch (x) {
     $('err').textContent = x.message;
   }
@@ -134,9 +200,11 @@ $('form').onsubmit = async e => {
 
 $('again').onclick = () => {
   $('form').reset();
+  $('people').innerHTML = '';
+  size = 2;
   $('f-other').hidden = true;
-  $('done').hidden = true;
-  $('form').hidden = false;
+  drawPeople();
+  show('form');
 };
 </script>
 </body>

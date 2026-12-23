@@ -13,7 +13,7 @@
 <script>document.documentElement.dataset.theme = localStorage.getItem('umrahTheme') || 'green'</script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
@@ -41,8 +41,9 @@
 
   <main class="page" id="names">
     <div class="tabs" id="tabs"></div>
+    <div class="tabs kinds" id="kinds"></div>
     <div class="tools">
-      <input id="q" type="search" placeholder="ابحث بالاسم أو الجوال أو الهوية" aria-label="بحث">
+      <input id="q" type="search" placeholder="ابحث بالاسم أو الجوال" aria-label="بحث">
       <button class="btn line" id="showFilters" aria-expanded="false">تصفية</button>
     </div>
     <div class="card filters" id="filters" hidden>
@@ -77,6 +78,7 @@
   <main class="page" id="reports" hidden>
     <div class="tabs" id="scope"></div>
     <div class="tiles" id="tiles"></div>
+    <section class="card report"><h2>العزاب والعوائل</h2><div id="ck"></div></section>
     <section class="card report"><h2>الأحياء</h2><p class="mute">اضغط على الحي لعرض أسماء سكانه</p><div id="cd"></div></section>
     <section class="card report"><h2>آخر عمرة</h2><div id="cu"></div></section>
     <section class="card report"><h2>الأعمار</h2><div id="ca"></div></section>
@@ -109,14 +111,14 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=6"></script>
-<script src="common.js?v=6"></script>
+<script src="config.js?v=8"></script>
+<script src="common.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fd', 'fg', 'a1', 'a2', 'fu', 'fr'];
 const TABS = [['wait', 'بالانتظار'], ['done', 'تم'], ['all', 'الكل']];
 const YEAR = 354 * 864e5;
-let all = [], shown = [], key = '', tab = 'wait', scope = 'all', open = '';
+let all = [], shown = [], key = '', tab = 'wait', scope = 'all', kind = '', open = '';
 const picked = new Set();
 
 const inTab = (r, t) => t === 'all' || (t === 'done') === r.trips.length > 0;
@@ -138,7 +140,8 @@ function ago(date) {
 
 // يجهّز كل شخص: رحلاته معنا، وكم سنة مضت على آخر عمرة، وهل هو مكرر
 function prepare(rows) {
-  const names = {};
+  const names = {}, families = {};
+  rows.forEach(r => r.family && (families[r.family] ||= []).push(r));
   rows.forEach(r => names[plain(r.name)] = (names[plain(r.name)] || 0) + 1);
   rows.forEach(r => {
     r.trips = r.trips ? r.trips.split(',') : [];
@@ -148,6 +151,7 @@ function prepare(rows) {
       : said === null ? null : said + Math.floor((Date.now() - r.at) / YEAR);
     // ما كتبه يبقى كما هو، إلا إذا مضت سنة أو أكثر على تسجيله فنحدّث المدة
     r.lastText = said !== null && said !== Infinity && r.years > said ? 'قبل ' + yearsText(r.years) : r.umrah;
+    r.members = families[r.family] || [];
     r.sameName = names[plain(r.name)] > 1;
     r.repeat = !!r.again || r.sameName;
   });
@@ -184,18 +188,22 @@ const tabsHtml = (rows, now) => TABS.map(([id, t]) =>
 function card(r) {
   const badges = [
     isSample(r) && '<span class="badge" style="background:var(--bg)">مثال</span>',
+    r.kind === 'عوائل' && `<span class="badge fam">عائلة · ${amount(r.members.length, 'فرد واحد', 'فردان', 'أفراد', 'فرداً')}</span>`,
+    r.kind === 'عزاب' && '<span class="badge fam">عزاب</span>',
     r.last && `<span class="badge ok">تم · ${ago(r.last)}</span>`,
     r.again && `<span class="badge rep">${r.last && r.again >= r.last ? 'مكرر: اعتمر وطلب مرة ثانية' : 'مكرر: سجّل أكثر من مرة'}</span>`,
     r.sameName && '<span class="badge rep">الاسم موجود مرتين</span>'
   ].filter(Boolean).join('');
   const details = open !== r.id ? '' : `<div class="more"><dl>
       <div><dt>الجوال</dt><dd dir="ltr" style="text-align:right">${esc(r.phone)}</dd></div>
-      <div><dt>رقم الهوية</dt><dd>${esc(r.nid)}</dd></div>
+      ${r.nid ? `<div><dt>رقم الهوية</dt><dd>${esc(r.nid)}</dd></div>` : ''}
       <div><dt>كتب عن آخر عمرة</dt><dd>${esc(r.umrah)}</dd></div>
       <div><dt>تاريخ التسجيل</dt><dd>${hijri(r.at)}</dd></div>
       ${r.trips.length ? `<div><dt>اعتمر معنا</dt><dd>${r.trips.map(t => `${ago(t)} (${hijri(t)})`).join('<br>')}</dd></div>` : ''}
       ${r.again ? `<div><dt>آخر طلب</dt><dd>${hijri(r.again)}</dd></div>` : ''}
-    </dl><div class="acts">
+    </dl>${r.members.length > 1 ? `<div class="family"><b>أفراد العائلة</b><ol>${r.members.map(m =>
+      `<li>${esc(m.name)} <span class="mute">${m.age} سنة${m.last ? `، تم ${ago(m.last)}` : ''}</span></li>`).join('')}</ol></div>` : ''}<div class="acts">
+      ${r.members.length > 1 ? '<button class="btn" data-act="family">تم للعائلة كلها</button>' : ''}
       ${isSample(r) ? '' : `<a class="btn line" target="_blank" rel="noopener noreferrer" href="https://wa.me/966${esc(r.phone.slice(1))}">واتساب</a>`}
       ${r.last ? '<button class="btn line" data-act="undo">تراجع عن «تم»</button>' : ''}
       <button class="btn red" data-act="del">حذف</button></div></div>`;
@@ -207,7 +215,9 @@ function card(r) {
 }
 
 function renderNames() {
-  const found = all.filter(matches);
+  const base = all.filter(matches), found = base.filter(r => !kind || r.kind === kind);
+  $('kinds').innerHTML = [['', 'عزاب وعوائل'], ['عزاب', 'عزاب'], ['عوائل', 'عوائل']].map(([k, t]) =>
+    `<button data-kind="${k}" aria-pressed="${k === kind}">${t}<b>${base.filter(r => inTab(r, tab) && (!k || r.kind === k)).length}</b></button>`).join('');
   shown = found.filter(r => inTab(r, tab)).sort(order[$('sort').value]);
   $('tabs').innerHTML = tabsHtml(found, tab);
   const active = FILTERS.filter(f => $(f).value).length;
@@ -234,9 +244,11 @@ function renderReports() {
   $('tiles').innerHTML = [
     ['عدد الأسماء', n],
     ['لم يعتمروا أبداً', count(r => r.years === Infinity)],
+    ['عدد العوائل', new Set(rows.map(r => r.family).filter(Boolean)).size],
     ['مكرر', count(r => r.repeat)],
     ['متوسط العمر', n ? Math.round(rows.reduce((s, r) => s + r.age, 0) / n) : 0]
   ].map(([t, v]) => `<div class="card tile"><b>${v}</b><span class="mute">${t}</span></div>`).join('');
+  bars('ck', [['عزاب', count(r => r.kind === 'عزاب')], ['أفراد العوائل', count(r => r.kind === 'عوائل')], ['غير محدد', count(r => !r.kind)]], n);
   bars('cd', group(rows.map(r => r.district)).sort((a, b) => b[1] - a[1]), n, true);
   bars('cu', [['لم يعتمر أبداً', count(r => r.years === Infinity)], ['5 سنوات فأكثر', count(r => r.years >= 5 && r.years !== Infinity)],
     ['3 إلى 4 سنوات', count(r => r.years === 3 || r.years === 4)], ['سنة إلى سنتين', count(r => r.years === 1 || r.years === 2)],
@@ -293,6 +305,7 @@ $('login').onsubmit = e => { e.preventDefault(); $('err').textContent = ''; key 
 $('logout').onclick = () => { localStorage.removeItem('umrahKey'); location.reload(); };
 
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; picked.clear(); renderNames(); } };
+$('kinds').onclick = e => { const b = e.target.closest('[data-kind]'); if (b) { kind = b.dataset.kind; picked.clear(); renderNames(); } };
 $('scope').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { scope = b.dataset.tab; renderReports(); } };
 $('cd').onclick = e => {
   const b = e.target.closest('[data-d]');
@@ -302,7 +315,7 @@ $('cd').onclick = e => {
   tab = scope;
   go('names');
 };
-function resetFilters() { [...FILTERS, 'q'].forEach(f => $(f).value = ''); picked.clear(); }
+function resetFilters() { [...FILTERS, 'q'].forEach(f => $(f).value = ''); kind = ''; picked.clear(); }
 [...FILTERS, 'q', 'sort'].forEach(f => $(f).oninput = () => { picked.clear(); renderNames(); });
 $('clear').onclick = () => { resetFilters(); renderNames(); };
 $('showFilters').onclick = () => { const h = $('filters').hidden = !$('filters').hidden; $('showFilters').setAttribute('aria-expanded', !h); };
@@ -317,6 +330,7 @@ $('list').onclick = async e => {
   if (act === 'pick') { picked.has(id) ? picked.delete(id) : picked.add(id); return renderNames(); }
   if (act === 'open') { open = open === id ? '' : id; return renderNames(); }
   if (act === 'mark') { el.disabled = true; el.textContent = '…'; return markDone([id]).then(renderNames); }
+  if (act === 'family') { el.disabled = true; return markDone(r.members.map(m => m.id)).then(renderNames); }
   if (act === 'undo' && !confirm(`التراجع عن «تم» بتاريخ ${hijri(r.last)} لـ ${r.name}؟`)) return;
   if (act === 'del' && !confirm(`حذف ${r.name} نهائياً؟`)) return;
   el.disabled = true;
@@ -401,9 +415,9 @@ $('newkey').onsubmit = async e => {
 $('excel').onclick = () => {
   const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
   const text = v => '"=""' + v + '"""'; // يحافظ على الصفر في أول الجوال
-  const lines = [['الاسم', 'الجنس', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر'].map(cell).join(',')]
+  const lines = [['الاسم', 'الجنس', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر', 'عزاب أو عوائل', 'رب العائلة'].map(cell).join(',')]
     .concat(shown.map(r => [cell(r.name), cell(r.gender), cell(r.age), text(r.phone), text(r.nid), cell(r.district), cell(r.umrah),
-      cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : '')].join(',')));
+      cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : ''), cell(r.kind), cell(r.members[0]?.name || '')].join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = 'المعتمرون.csv';

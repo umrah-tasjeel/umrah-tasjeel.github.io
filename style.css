@@ -52,6 +52,16 @@ input::placeholder{color:#8d9892}
 .reg h2{font-size:1.05rem;font-weight:600;color:var(--brand);margin-bottom:14px}
 .two{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-top:16px}
 .two .field{margin:0}
+.terms{margin:0;padding:0;list-style:none;counter-reset:t}
+.terms li{counter-increment:t;position:relative;padding:10px 44px 10px 0;border-top:1px solid var(--line)}
+.terms li:first-child{border-top:0}
+.terms li::before{content:counter(t);position:absolute;right:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center}
+.agree{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:500;min-height:56px}
+.reg .acts .btn{min-height:48px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:48px;height:48px;border:1px solid var(--edge);border-radius:12px;background:#fff;color:var(--brand);font-size:1.6rem;line-height:1;cursor:pointer}
+.step button:disabled{opacity:.4;cursor:default}
+.step output{min-width:56px;text-align:center;font-size:1.5rem;font-weight:700}
 .done{text-align:center;padding:40px 20px}
 .tick{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--soft);color:var(--brand);font-size:2rem;line-height:64px}
 .done h2{color:var(--ink);font-size:1.3rem;margin-bottom:6px}
@@ -94,6 +104,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);margin:0}
 .badge{display:inline-block!important;font-size:.8rem!important;font-weight:500;border-radius:8px;padding:1px 9px;margin-top:4px;margin-inline-end:4px}
 .badge.ok{background:var(--soft);color:var(--brand)}
 .badge.rep{background:var(--goldsoft);color:var(--gold)}
+.badge.fam{background:var(--bg);color:var(--ink)}
+.kinds{padding:3px}
+.kinds button{min-height:36px;font-size:.92rem}
+.family{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.family ol{margin:6px 0 0;padding-inline-start:22px}
 .more{grid-column:1/-1;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
 .more dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 14px}
 .more dt{color:var(--mute);font-size:.84rem}
