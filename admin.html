@@ -5,15 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1f6b57">
+<link rel="manifest" href="admin.webmanifest">
+<meta name="apple-mobile-web-app-title" content="المعتمرين">
+<script>document.documentElement.dataset.theme = localStorage.getItem('umrahTheme') || 'green'</script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
+    <img src="icon.svg" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -24,7 +31,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1>سجل المعتمرين</h1>
+    <h1><img src="icon.svg" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -82,6 +89,7 @@
       <button class="btn red" id="delSamples"></button></section>
     <section class="card set"><h2>رابط التسجيل</h2><p class="mute">أرسله لمن يريد تسجيل اسمه</p>
       <div class="acts"><button class="btn" id="share">نسخ الرابط</button><a class="btn line" id="wa" target="_blank" rel="noopener noreferrer">إرسال بالواتساب</a></div></section>
+    <section class="card set"><h2>لون اللوحة</h2><div class="colors" id="colors"></div></section>
     <section class="card set"><h2>ملف Excel</h2><p class="mute">ينزّل الأسماء المعروضة في صفحة الأسماء بعد التصفية</p>
       <button class="btn line" id="excel">تنزيل الملف</button></section>
     <form class="card set" id="newkey"><h2>تغيير رمز الدخول</h2>
@@ -99,25 +107,16 @@
   </div></div>
 </div>
 
-<dialog id="dlg">
-  <form id="dform">
-    <h2>تمت العمرة</h2>
-    <p class="mute" id="dwho"></p>
-    <div class="field" style="margin-top:14px"><label for="date">تاريخ العمرة</label><input id="date" type="date" required></div>
-    <p class="mute" id="hijri" style="margin-top:6px"></p>
-    <p class="err" id="derr" role="alert"></p>
-    <div class="acts"><button class="btn" id="dsave">حفظ «تم»</button><button class="btn line" type="button" id="dcancel">إلغاء</button></div>
-  </form>
-</dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=5"></script>
-<script src="common.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="common.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fd', 'fg', 'a1', 'a2', 'fu', 'fr'];
 const TABS = [['wait', 'بالانتظار'], ['done', 'تم'], ['all', 'الكل']];
 const YEAR = 354 * 864e5;
-let all = [], shown = [], key = '', tab = 'wait', scope = 'all', open = '', marking = [];
+let all = [], shown = [], key = '', tab = 'wait', scope = 'all', open = '';
 const picked = new Set();
 
 const inTab = (r, t) => t === 'all' || (t === 'done') === r.trips.length > 0;
@@ -309,7 +308,7 @@ $('clear').onclick = () => { resetFilters(); renderNames(); };
 $('showFilters').onclick = () => { const h = $('filters').hidden = !$('filters').hidden; $('showFilters').setAttribute('aria-expanded', !h); };
 $('all').onchange = e => { shown.forEach(r => e.target.checked ? picked.add(r.id) : picked.delete(r.id)); renderNames(); };
 $('unselect').onclick = () => { picked.clear(); renderNames(); };
-$('markSel').onclick = () => askDate([...picked]);
+$('markSel').onclick = async e => { e.target.disabled = true; await markDone([...picked]); e.target.disabled = false; };
 
 $('list').onclick = async e => {
   const el = e.target.closest('[data-act]');
@@ -317,7 +316,7 @@ $('list').onclick = async e => {
   const id = el.closest('[data-id]').dataset.id, r = all.find(x => x.id === id), act = el.dataset.act;
   if (act === 'pick') { picked.has(id) ? picked.delete(id) : picked.add(id); return renderNames(); }
   if (act === 'open') { open = open === id ? '' : id; return renderNames(); }
-  if (act === 'mark') return askDate([id]);
+  if (act === 'mark') { el.disabled = true; el.textContent = '…'; return markDone([id]).then(renderNames); }
   if (act === 'undo' && !confirm(`التراجع عن «تم» بتاريخ ${hijri(r.last)} لـ ${r.name}؟`)) return;
   if (act === 'del' && !confirm(`حذف ${r.name} نهائياً؟`)) return;
   el.disabled = true;
@@ -325,28 +324,47 @@ $('list').onclick = async e => {
   catch (x) { el.disabled = false; alert(x.message); }
 };
 
-function askDate(ids) {
-  marking = ids;
-  $('dwho').textContent = ids.length === 1 ? all.find(r => r.id === ids[0]).name : `عدد الأشخاص: ${ids.length}`;
+// "تم" يُكتب مباشرة بتاريخ اليوم، مع إمكانية التراجع
+async function markDone(ids) {
   const now = new Date();
-  $('date').value = $('date').max = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  $('derr').textContent = '';
-  $('date').oninput();
-  $('dlg').showModal();
-}
-$('date').oninput = () => $('hijri').textContent = $('date').value ? 'الموافق ' + hijri($('date').value) : '';
-$('dcancel').onclick = () => $('dlg').close();
-$('dform').onsubmit = async e => {
-  e.preventDefault();
-  $('dsave').disabled = true;
+  const today = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  ids = ids.filter(id => all.find(r => r.id === id).last !== today);
+  if (!ids.length) return toast('مكتوب له «تم» اليوم');
   try {
-    await api({ action: 'mark', key, ids: marking, date: $('date').value });
+    await api({ action: 'mark', key, ids, date: today });
     picked.clear();
     await load();
-    $('dlg').close();
-  } catch (x) { $('derr').textContent = x.message; }
-  $('dsave').disabled = false;
-};
+    toast(ids.length === 1 ? `تم: ${all.find(r => r.id === ids[0]).name}` : `تم لعدد ${ids.length}`, ids);
+  } catch (x) { alert(x.message); renderNames(); }
+}
+
+let toastTimer;
+function toast(text, undoIds) {
+  clearTimeout(toastTimer);
+  $('toastText').textContent = text;
+  $('toastUndo').hidden = !undoIds;
+  $('toastUndo').onclick = async () => {
+    $('toastText').textContent = 'جارٍ التراجع…';
+    $('toastUndo').hidden = true;
+    clearTimeout(toastTimer);
+    try { for (const id of undoIds) await api({ action: 'unmark', key, id }); }
+    catch (x) { alert(x.message); }
+    await load().catch(() => {});
+    $('toast').hidden = true;
+  };
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => $('toast').hidden = true, 8000);
+}
+
+function setTheme(id) {
+  document.documentElement.dataset.theme = id;
+  localStorage.setItem('umrahTheme', id);
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();
+  $('colors').innerHTML = [['green', 'أخضر'], ['blue', 'أزرق'], ['maroon', 'عنابي'], ['purple', 'بنفسجي']]
+    .map(([t, name]) => `<button data-color="${t}" aria-pressed="${t === id}"><i data-theme="${t}"></i>${name}</button>`).join('');
+}
+$('colors').onclick = e => { const b = e.target.closest('[data-color]'); if (b) setTheme(b.dataset.color); };
+setTheme(document.documentElement.dataset.theme);
 
 $('delSamples').onclick = async e => {
   if (!confirm('حذف كل الأسماء التجريبية؟')) return;

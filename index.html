@@ -3,16 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1f6b57">
+<meta property="og:title" content="التسجيل للعمرة">
+<meta property="og:description" content="سجّل بياناتك ونتواصل معك عند توفر حملة">
+<meta property="og:image" content="https://umrah-tasjeel.github.io/icon-512.png">
 <title>التسجيل للعمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
+<header class="hero">
+  <img src="icon.svg" alt="">
+  <h1>التسجيل للعمرة</h1>
+  <p>سجّل بياناتك مرة واحدة، ونتواصل معك عند توفر حملة</p>
+</header>
 <main class="reg">
-  <header>
-    <h1>التسجيل للعمرة</h1>
-    <p class="mute">سجّل بياناتك مرة واحدة، ونتواصل معك عند توفر حملة</p>
-  </header>
 
   <form id="form" novalidate>
     <section class="card">
@@ -61,8 +68,8 @@
   </div>
 </main>
 
-<script src="config.js?v=5"></script>
-<script src="common.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="common.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id);
 const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
