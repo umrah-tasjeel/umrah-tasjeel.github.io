@@ -47,6 +47,7 @@
       <button class="btn line" id="showFilters" aria-expanded="false">تصفية</button>
     </div>
     <div class="card filters" id="filters" hidden>
+      <div class="field"><label for="fk">عائلة أو عزاب</label><select id="fk"><option value="">الكل</option><option value="عوائل">عائلة</option><option value="عزاب">عزاب</option></select></div>
       <div class="field"><label for="fd">الحي</label><select id="fd"></select></div>
       <div class="field"><label for="fg">الجنس</label><select id="fg"><option value="">الكل</option><option>ذكر</option><option>أنثى</option></select></div>
       <div class="field"><label for="a1">العمر من</label><input id="a1" inputmode="numeric"></div>
@@ -115,7 +116,7 @@
 <script src="common.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id);
-const FILTERS = ['fd', 'fg', 'a1', 'a2', 'fu', 'fr'];
+const FILTERS = ['fk', 'fd', 'fg', 'a1', 'a2', 'fu', 'fr'];
 const TABS = [['wait', 'بالانتظار'], ['done', 'تم'], ['all', 'الكل']];
 const YEAR = 354 * 864e5;
 let all = [], shown = [], key = '', tab = 'wait', scope = 'all', kind = '', open = '';
@@ -242,8 +243,9 @@ function familyCard(members) {
 }
 
 function renderNames() {
+  kind = $('fk').value;
   const base = all.filter(matches), found = base.filter(r => !kind || r.kind === kind);
-  $('kinds').innerHTML = [['', 'الجميع'], ['عزاب', 'عزاب'], ['عوائل', 'عائلة']].map(([k, t]) =>
+  $('kinds').innerHTML = [['', 'الجميع'], ['عوائل', 'عائلة'], ['عزاب', 'عزاب']].map(([k, t]) =>
     `<button data-kind="${k}" aria-pressed="${k === kind}">${t}<b>${new Set(base.filter(r => inTab(r, tab) && (!k || r.kind === k)).map(r => k === 'عوائل' ? r.family || r.id : r.id)).size}</b></button>`).join('');
   shown = found.filter(r => inTab(r, tab)).sort(order[$('sort').value]);
   $('tabs').innerHTML = tabsHtml(found, tab);
@@ -304,7 +306,14 @@ function go(page) {
 document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { go(b.dataset.page); load().catch(e => alert(e.message)); });
 
 async function load() {
-  all = prepare((await api({ action: 'list', key })).rows);
+  const rows = (await api({ action: 'list', key })).rows;
+  // نحفظ آخر قائمة على هذا الجهاز لتظهر فوراً في المرة القادمة
+  try { localStorage.setItem('umrahRows', JSON.stringify(rows)); } catch {}
+  show(rows);
+}
+
+function show(rows) {
+  all = prepare(rows);
   [...picked].forEach(id => all.some(r => r.id === id) || picked.delete(id));
   const chosen = $('fd').value;
   $('fd').innerHTML = '<option value="">الكل</option>' + [...new Set(all.map(r => r.district))]
@@ -315,25 +324,33 @@ async function load() {
 }
 
 async function enter() {
+  let saved = null;
+  try { saved = key === localStorage.getItem('umrahKey') && JSON.parse(localStorage.getItem('umrahRows')); } catch {}
+  const open = () => { $('loginPage').hidden = true; $('app').hidden = false; $('wait').hidden = true; go('names'); };
+  if (saved) { show(saved); open(); toast('جارٍ تحديث القائمة…'); }
   try {
     await load();
     localStorage.setItem('umrahKey', key);
-    $('loginPage').hidden = true;
-    $('app').hidden = false;
-    go('names');
+    if (saved) $('toast').hidden = true; else open();
   } catch (e) {
-    $('loginPage').hidden = false;
-    $('err').textContent = e.message;
+    // رمز مرفوض: نمسح النسخة المحفوظة ونرجع لصفحة الدخول
+    if (e.message.includes('رمز') || e.message.includes('محاولات')) {
+      localStorage.removeItem('umrahRows');
+      $('app').hidden = true;
+      $('loginPage').hidden = false;
+      $('err').textContent = e.message;
+    } else if (saved) toast('تعذر التحديث، هذه آخر قائمة محفوظة');
+    else { $('loginPage').hidden = false; $('err').textContent = e.message; }
   }
   $('wait').hidden = true;
 }
 
 const readKey = id => toLatin($(id).value.trim());
 $('login').onsubmit = e => { e.preventDefault(); $('err').textContent = ''; key = readKey('key'); enter(); };
-$('logout').onclick = () => { localStorage.removeItem('umrahKey'); location.reload(); };
+$('logout').onclick = () => { localStorage.removeItem('umrahRows'); localStorage.removeItem('umrahKey'); location.reload(); };
 
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; picked.clear(); renderNames(); } };
-$('kinds').onclick = e => { const b = e.target.closest('[data-kind]'); if (b) { kind = b.dataset.kind; picked.clear(); renderNames(); } };
+$('kinds').onclick = e => { const b = e.target.closest('[data-kind]'); if (b) { $('fk').value = b.dataset.kind; picked.clear(); renderNames(); } };
 $('scope').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { scope = b.dataset.tab; renderReports(); } };
 $('cd').onclick = e => {
   const b = e.target.closest('[data-d]');
@@ -343,7 +360,7 @@ $('cd').onclick = e => {
   tab = scope;
   go('names');
 };
-function resetFilters() { [...FILTERS, 'q'].forEach(f => $(f).value = ''); kind = ''; picked.clear(); }
+function resetFilters() { [...FILTERS, 'q'].forEach(f => $(f).value = ''); picked.clear(); }
 [...FILTERS, 'q', 'sort'].forEach(f => $(f).oninput = () => { picked.clear(); renderNames(); });
 $('clear').onclick = () => { resetFilters(); renderNames(); };
 $('showFilters').onclick = () => { const h = $('filters').hidden = !$('filters').hidden; $('showFilters').setAttribute('aria-expanded', !h); };
