@@ -77,6 +77,10 @@ body.signup{background:color-mix(in srgb,var(--brand) 13%,#fbfbf9)}
 .kindpick label:has(:checked)::after{content:"✓";margin-inline-start:8px}
 .bad .kindpick label{border-color:var(--bad)!important}
 
+.req{font-weight:600;margin:0 4px 10px;text-align:center;background:var(--card);border-radius:12px;padding:8px}
+.req b,.signup .field>label::after,.signup .field>.lbl::after{color:var(--bad)}
+.signup .field>label::after,.signup .field>.lbl::after{content:" *"}
+
 /* لوحة المنظّم */
 .top{background:var(--art),var(--brand);color:#fff;border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:5}
 .top>div{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
