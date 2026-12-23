@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="icon.svg?v=20261223230415" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261223230415">
+<link rel="icon" href="icon.svg?v=20261223230519" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261223230519">
 <meta name="theme-color" content="#28547f">
 <meta property="og:title" content="التسجيل في عمرة شعبان ورمضان">
 <meta property="og:description" content="سجّل بياناتك ونتواصل معك عند توفر حملة">
@@ -12,7 +12,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261223230415', here = new URLSearchParams(location.search).get('v');
+  const build = '20261223230519', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -23,11 +23,11 @@
 </script>
 <title>التسجيل للعمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223230415">
+<link rel="stylesheet" href="style.css?v=20261223230519">
 </head>
 <body class="signup">
 <header class="hero">
-  <img src="icon.svg?v=20261223230415" alt="">
+  <img src="icon.svg?v=20261223230519" alt="">
   <h1 id="title"></h1>
   <p id="sub"></p>
 </header>
@@ -79,8 +79,8 @@
   </div>
 </main>
 
-<script src="config.js?v=20261223230415"></script>
-<script src="common.js?v=20261223230415"></script>
+<script src="config.js?v=20261223230519"></script>
+<script src="common.js?v=20261223230519"></script>
 <script>
 const $ = id => document.getElementById(id);
 const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
