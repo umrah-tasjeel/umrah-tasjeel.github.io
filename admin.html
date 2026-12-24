@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg?v=20261224061142" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261224061142">
+<link rel="icon" href="icon.svg?v=20261224061555" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261224061555">
 <meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
@@ -14,7 +14,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261224061142', here = new URLSearchParams(location.search).get('v');
+  const build = '20261224061555', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -25,14 +25,14 @@
 </script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261224061142">
+<link rel="stylesheet" href="style.css?v=20261224061555">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg?v=20261224061142" alt="">
+    <img src="icon.svg?v=20261224061555" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -43,7 +43,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg?v=20261224061142" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=20261224061555" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -102,14 +102,22 @@
   </main>
 
   <main class="page" id="more" hidden>
-    <section class="card set" id="samples" hidden><h2>الأسماء التجريبية</h2><p class="mute">أسماء غير حقيقية للتجربة. حذفها لا يمس المسجّلين الحقيقيين.</p>
+    <section class="card set owner-only" id="samples" hidden><h2>الأسماء التجريبية</h2><p class="mute">أسماء غير حقيقية للتجربة. حذفها لا يمس المسجّلين الحقيقيين.</p>
       <button class="btn red" id="delSamples"></button></section>
+    <section class="card set owner-only"><h2>المشرفون</h2><p class="mute">المشرف يشوف القائمة ويضع «تم» ويتراجع عنه. ما يقدر يحذف ولا يغيّر الرموز.</p>
+      <div id="sups"></div>
+      <form id="newsup">
+        <div class="field"><label for="sn">اسم المشرف</label><input id="sn" maxlength="40" autocomplete="off"></div>
+        <div class="field"><label for="sk">رمزه (6 خانات أو أكثر، تختاره أنت)</label><input id="sk" maxlength="64" autocomplete="off"></div>
+        <p class="err" id="serr" role="alert" style="margin:8px 0"></p>
+        <button class="btn">إضافة مشرف</button></form>
+      <div id="invite" hidden><p class="mute" id="inviteText"></p><button class="btn line" id="copyInvite">نسخ الدعوة</button></div></section>
     <section class="card set"><h2>رابط التسجيل</h2><p class="mute">أرسله لمن يريد تسجيل اسمه</p>
       <div class="acts"><button class="btn" id="share">نسخ الرابط</button><a class="btn line" id="wa" target="_blank" rel="noopener noreferrer">إرسال بالواتساب</a></div></section>
     <section class="card set"><h2>لون اللوحة</h2><div class="colors" id="colors"></div></section>
-    <section class="card set"><h2>ملف Excel</h2><p class="mute">ينزّل الأسماء المعروضة في صفحة الأسماء بعد التصفية</p>
+    <section class="card set owner-only"><h2>ملف Excel</h2><p class="mute">ينزّل الأسماء المعروضة في صفحة الأسماء بعد التصفية</p>
       <button class="btn line" id="excel">تنزيل الملف</button></section>
-    <form class="card set" id="newkey"><h2>تغيير رمز الدخول</h2>
+    <form class="card set owner-only" id="newkey"><h2>تغيير رمز الدخول</h2>
       <div class="field"><label for="k1">الرمز الجديد (6 خانات أو أكثر)</label><input id="k1" type="password" autocomplete="new-password"></div>
       <div class="field"><label for="k2">أعد كتابته</label><input id="k2" type="password" autocomplete="new-password"></div>
       <p class="err" id="kerr" role="alert" style="margin:8px 0"></p>
@@ -126,8 +134,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=20261224061142"></script>
-<script src="common.js?v=20261224061142"></script>
+<script src="config.js?v=20261224061555"></script>
+<script src="common.js?v=20261224061555"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fk', 'fd', 'fn', 'fg', 'a1', 'a2', 'fu', 'fr'];
@@ -328,14 +336,70 @@ function go(page) {
   render();
   scrollTo(0, 0);
 }
-document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { go(b.dataset.page); load().catch(e => alert(e.message)); });
+document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => {
+  go(b.dataset.page);
+  load().catch(e => alert(e.message));
+  if (b.dataset.page === 'more' && !document.body.classList.contains('sup')) loadSups();
+});
+
+// حتى يرى كل واحد ما أنجزه غيره
+const refresh = () => { if (!document.hidden && !$('app').hidden && !pending) load().catch(() => {}); };
+setInterval(refresh, 45000);
+document.addEventListener('visibilitychange', refresh);
+
+function drawSups(list) {
+  $('sups').innerHTML = list.map(s => `<div class="sup-row"><span>${esc(s.name)}</span><button class="btn red" data-sup="${esc(s.id)}" data-name="${esc(s.name)}">إلغاء</button></div>`).join('')
+    || '<p class="mute">لا يوجد مشرفون بعد</p>';
+}
+const loadSups = () => api({ action: 'sups', key }).then(x => drawSups(x.sups), e => $('serr').textContent = e.message);
+$('sups').onclick = async e => {
+  const b = e.target.closest('[data-sup]');
+  if (!b || !confirm(`إلغاء دخول المشرف ${b.dataset.name}؟`)) return;
+  b.disabled = true;
+  try { drawSups((await api({ action: 'delsup', key, id: b.dataset.sup })).sups); $('invite').hidden = true; }
+  catch (x) { b.disabled = false; alert(x.message); }
+};
+let invite = '';
+$('newsup').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('sn').value.trim(), code = readKey('sk');
+  const problem = !name ? 'اكتب اسم المشرف' : code.length < 6 ? 'الرمز 6 خانات على الأقل' : '';
+  $('serr').textContent = problem;
+  if (problem) return;
+  const button = e.target.querySelector('button');
+  button.disabled = true;
+  try {
+    drawSups((await api({ action: 'addsup', key, name, newKey: code })).sups);
+    invite = `${name}، هذه لوحة المعتمرين:\n${new URL('admin.html', location.href).href.split('?')[0]}\nرمز دخولك: ${code}`;
+    $('inviteText').textContent = `تمت إضافة ${name}. انسخ الدعوة وأرسلها له.`;
+    $('invite').hidden = false;
+    $('newsup').reset();
+  } catch (x) { $('serr').textContent = x.message; }
+  button.disabled = false;
+};
+$('copyInvite').onclick = async () => {
+  try { await navigator.clipboard.writeText(invite); $('copyInvite').textContent = 'تم النسخ'; }
+  catch { prompt('الدعوة', invite); }
+  setTimeout(() => $('copyInvite').textContent = 'نسخ الدعوة', 2000);
+};
 
 // raw: المعروض الآن. confirmed: آخر ما أكّده الخادم
 let raw = [], confirmed = [], pending = 0, changes = 0, queue = Promise.resolve();
 
+// صاحب القائمة يرى كل شيء، والمشرف تُخفى عنه أزرار الإدارة
+function setRole(role) {
+  document.body.classList.toggle('sup', role === 'supervisor');
+  try { localStorage.setItem('umrahRole', role || 'owner'); } catch {}
+}
+
 async function load() {
   const before = changes;
-  const rows = (await api({ action: 'list', key })).rows;
+  const { rows, role } = await api({ action: 'list', key }).catch(x => {
+    // أُلغي الرمز والصفحة مفتوحة: نخرج ونمسح القائمة من الجهاز
+    if (x.message === 'رمز الدخول غير صحيح' && !$('app').hidden) $('logout').onclick();
+    throw x;
+  });
+  setRole(role);
   if (pending || before !== changes) return; // تغيير جديد لم يُحفظ بعد، والتحديث يأتي بعده
   confirmed = rows;
   const text = JSON.stringify(rows);
@@ -387,7 +451,7 @@ async function enter() {
   let saved = null;
   try { saved = key === localStorage.getItem('umrahKey') && JSON.parse(localStorage.getItem('umrahRows')); } catch {}
   const open = () => { $('loginPage').hidden = true; $('app').hidden = false; $('wait').hidden = true; go('names'); };
-  if (saved) { confirmed = saved; show(saved); open(); }
+  if (saved) { setRole(localStorage.getItem('umrahRole')); confirmed = saved; show(saved); open(); }
   try {
     await load();
     localStorage.setItem('umrahKey', key);
@@ -407,7 +471,7 @@ async function enter() {
 
 const readKey = id => toLatin($(id).value.trim());
 $('login').onsubmit = e => { e.preventDefault(); $('err').textContent = ''; key = readKey('key'); enter(); };
-$('logout').onclick = () => { localStorage.removeItem('umrahRows'); localStorage.removeItem('umrahKey'); location.reload(); };
+$('logout').onclick = () => { localStorage.removeItem('umrahRows'); localStorage.removeItem('umrahKey'); localStorage.removeItem('umrahRole'); location.reload(); };
 
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; picked.clear(); renderNames(); } };
 $('kinds').onclick = e => { const b = e.target.closest('[data-kind]'); if (b) { $('fk').value = b.dataset.kind; picked.clear(); renderNames(); } };
