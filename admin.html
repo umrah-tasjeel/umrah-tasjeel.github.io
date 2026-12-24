@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg?v=20261224062435" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261224062435">
+<link rel="icon" href="icon.svg?v=20261224062711" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261224062711">
 <meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
@@ -14,7 +14,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261224062435', here = new URLSearchParams(location.search).get('v');
+  const build = '20261224062711', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -25,14 +25,14 @@
 </script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261224062435">
+<link rel="stylesheet" href="style.css?v=20261224062711">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg?v=20261224062435" alt="">
+    <img src="icon.svg?v=20261224062711" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -53,7 +53,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg?v=20261224062435" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=20261224062711" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -65,7 +65,7 @@
     <div class="tabs" id="tabs"></div>
     <div class="tabs kinds" id="kinds"></div>
     <div class="tools">
-      <input id="q" type="search" placeholder="ابحث بالاسم أو الجوال" aria-label="بحث">
+      <input id="q" type="search" placeholder="ابحث بالاسم أو الجوال أو الملاحظة" aria-label="بحث">
       <button class="btn line" id="showFilters" aria-expanded="false">تصفية</button>
     </div>
     <div class="card filters" id="filters" hidden>
@@ -148,8 +148,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=20261224062435"></script>
-<script src="common.js?v=20261224062435"></script>
+<script src="config.js?v=20261224062711"></script>
+<script src="common.js?v=20261224062711"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fk', 'fd', 'fn', 'fg', 'a1', 'a2', 'fu', 'fr'];
@@ -199,7 +199,7 @@ function prepare(rows) {
 
 function matches(r) {
   const q = toLatin($('q').value.trim()), u = $('fu').value, n = id => +toLatin($(id).value);
-  if (q && !(plain(r.name).includes(plain(q)) || r.phone.includes(q) || r.nid.includes(q))) return false;
+  if (q && !(plain(r.name).includes(plain(q)) || r.phone.includes(q) || r.nid.includes(q) || plain(noteOf(r)).includes(plain(q)))) return false;
   if ($('fd').value && r.district !== $('fd').value) return false;
   if ($('fn').value && r.nationality !== $('fn').value) return false;
   if ($('fg').value && r.gender !== $('fg').value) return false;
@@ -225,6 +225,14 @@ const order = {
 const tabsHtml = (rows, now) => TABS.map(([id, t]) =>
   `<button data-tab="${id}" aria-pressed="${id === now}">${t}<b>${rows.filter(r => inTab(r, id)).length}</b></button>`).join('');
 
+// الملاحظة: زر صغير في البطاقة، ونصها يظهر تحت الاسم. ملاحظة العائلة محفوظة عند كل أفرادها
+const noteOf = r => (r.family ? r.members.find(m => m.note) : r)?.note || '';
+const noteText = r => noteOf(r) ? `<span class="note">${esc(noteOf(r))}</span>` : '';
+const noteButton = r => `<button class="btn line mini owner-only ${noteOf(r) ? 'has' : ''}" data-act="note" title="ملاحظة" aria-label="${noteOf(r) ? 'تعديل الملاحظة' : 'إضافة ملاحظة'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`;
+const noteForm = r => `${noteText(r).replace('class="note"', 'class="note sup-only"')}<div class="noteform owner-only"><label for="note">ملاحظة</label>
+  <textarea id="note" rows="2" maxlength="300" placeholder="اكتب ملاحظتك هنا">${esc(noteOf(r))}</textarea><button class="btn line" data-act="savenote">حفظ الملاحظة</button></div>`;
+const noteDirty = () => $('note') && $('note').value !== $('note').defaultValue;
+
 function card(r) {
   const badges = [
     isSample(r) && '<span class="badge" style="background:var(--bg)">مثال</span>',
@@ -238,7 +246,8 @@ function card(r) {
   return `<article class="card person ${tone} ${picked.has(r.id) ? 'on' : ''}" data-id="${esc(r.id)}">
     <label><input type="checkbox" data-act="pick" aria-label="تحديد ${esc(r.name)}" ${picked.has(r.id) ? 'checked' : ''}></label>
     <button class="who" data-act="open" aria-haspopup="dialog"><strong>${esc(r.name)}</strong>
-      <span class="meta">${r.age} سنة، ${esc(r.district)}${r.last ? '' : '، آخر عمرة: ' + esc(r.lastText)}${badges}</span></button>
+      <span class="meta">${r.age} سنة، ${esc(r.district)}${r.last ? '' : '، آخر عمرة: ' + esc(r.lastText)}${badges}</span>${noteText(r)}</button>
+    ${noteButton(r)}
     <button class="btn ${r.last ? 'line' : ''}" data-act="mark">${r.last ? 'تم مرة أخرى' : 'تم'}</button></article>`;
 }
 
@@ -251,7 +260,8 @@ function familyCard(members) {
   return `<article class="card person fam f${head.color} ${on ? 'on' : ''}" data-id="${esc(head.id)}">
     <label><input type="checkbox" data-act="pickfam" aria-label="تحديد ${esc(title)}" ${on ? 'checked' : ''}></label>
     <button class="who" data-act="openfam" aria-haspopup="dialog"><strong>${esc(title)}</strong>
-      <span class="meta">${count}، ${esc(head.district)}${done ? `<span class="badge ok">تم ${done} من ${members.length}</span>` : ''}</span></button>
+      <span class="meta">${count}، ${esc(head.district)}${done ? `<span class="badge ok">تم ${done} من ${members.length}</span>` : ''}</span>${noteText(head)}</button>
+    ${noteButton(head)}
     <button class="btn ${done === members.length ? 'line' : ''}" data-act="family">${done === members.length ? 'تم مرة أخرى' : 'تم للعائلة'}</button></article>`;
 }
 
@@ -265,7 +275,7 @@ function personDetails(r) {
   return facts([['الجوال', phoneText(r)], ['الحي', esc(r.district)], ['العمر', r.age + ' سنة'], ['الجنس', r.gender],
     ['الجنسية', esc(r.nationality || '')], ['رقم الهوية', esc(r.nid || '')], ['كتب عن آخر عمرة', esc(r.umrah)], ['تاريخ التسجيل', hijri(r.at)],
     ['اعتمر معنا', r.trips.map(t => `${ago(t)} (${hijri(t)})`).join('<br>')], ['آخر طلب', r.again && hijri(r.again)]])
-    + `<div class="acts"><button class="btn ${r.last ? 'line' : ''}" data-act="mark">${r.last ? 'تم مرة أخرى' : 'تم'}</button>
+    + noteForm(r) + `<div class="acts"><button class="btn ${r.last ? 'line' : ''}" data-act="mark">${r.last ? 'تم مرة أخرى' : 'تم'}</button>
       ${r.last ? '<button class="btn line" data-act="undo">تراجع عن «تم»</button>' : ''}${whatsapp(r)}
       <button class="btn red" data-act="del">حذف</button></div>`;
 }
@@ -273,7 +283,7 @@ function personDetails(r) {
 function familyDetails(members) {
   const head = members[0], done = members.every(m => m.last);
   return facts([['الجوال', phoneText(head)], ['الحي', esc(head.district)], ['تاريخ التسجيل', hijri(head.at)]])
-    + `<ol class="members">${members.map(m => `<li data-id="${esc(m.id)}">
+    + noteForm(head) + `<ol class="members">${members.map(m => `<li data-id="${esc(m.id)}">
       <div><strong>${esc(m.name)}</strong>
         <span class="mute">${m.gender}، ${m.age} سنة، ${m.nationality ? esc(m.nationality) + '، ' : ''}آخر عمرة: ${esc(m.last ? ago(m.last) : m.lastText)}</span>
         ${m.again ? '<span class="badge rep">مكرر</span>' : ''}${m.nid ? `<span class="mute">الهوية: ${esc(m.nid)}</span>` : ''}</div>
@@ -288,10 +298,13 @@ function drawSheet() {
   if (!open) return;
   const r = all.find(x => x.id === open || x.family === open);
   if (!r) return closeSheet(); // حُذف
+  if (document.activeElement === $('note') && $('note')) return; // لا نقطع الكتابة عند وصول تحديث
+  const draft = noteDirty() ? $('note').value : null;
   const family = r.family === open;
   document.querySelector('#sheet .panel').innerHTML = `<div data-id="${esc(r.id)}">
     <header><h2 id="sheetName">${esc(family ? familyName(r.members[0]) : r.name)}</h2><button class="btn line" data-act="close">إغلاق</button></header>
     ${family ? familyDetails(r.members) : personDetails(r)}</div>`;
+  if (draft !== null) $('note').value = draft;
 }
 
 function openSheet(id) {
@@ -305,6 +318,7 @@ function openSheet(id) {
 }
 function hideSheet() {
   open = '';
+  document.querySelector('#sheet .panel').innerHTML = '';
   $('sheet').hidden = true;
   document.documentElement.classList.remove('locked');
 }
@@ -544,12 +558,23 @@ $('unselect').onclick = () => { picked.clear(); renderNames(); };
 $('markSel').onclick = () => markDone([...picked]);
 
 $('list').onclick = $('sheet').onclick = e => {
-  if (e.target === $('sheet')) return closeSheet();
+  // لمسة خارج النافذة تغلقها، إلا إن كانت فيها ملاحظة لم تُحفظ
+  if (e.target === $('sheet')) return noteDirty() ? null : closeSheet();
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const id = el.closest('[data-id]').dataset.id, r = all.find(x => x.id === id), act = el.dataset.act;
   if (act === 'pick') { picked.has(id) ? picked.delete(id) : picked.add(id); return renderNames(); }
   if (act === 'close') return closeSheet();
+  if (act === 'note') { openSheet(r.family || id); $('note').focus({ preventScroll: true }); return $('note').scrollIntoView({ block: 'nearest' }); }
+  if (act === 'savenote') {
+    const note = $('note').value.replace(/\s+/g, ' ').trim(), ids = r.family ? r.members.map(m => m.id) : [id];
+    const same = note === noteOf(r);
+    closeSheet();
+    if (same) return;
+    change(rows => { rows.forEach(x => { if (ids.includes(x.id)) x.note = note; }); return rows; }, { action: 'note', ids, note });
+    return toast(note ? 'حُفظت الملاحظة' : 'مُسحت الملاحظة');
+  }
+  if ($('note')) $('note').blur();
   if (act === 'open') return openSheet(id);
   if (act === 'mark') return markDone([id]);
   if (act === 'openfam') return openSheet(r.family);
@@ -620,9 +645,9 @@ $('newkey').onsubmit = async e => {
 $('excel').onclick = () => {
   const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
   const text = v => '"=""' + v + '"""'; // يحافظ على الصفر في أول الجوال
-  const lines = [['الاسم', 'الجنس', 'الجنسية', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر', 'عزاب أو عائلة', 'رب العائلة'].map(cell).join(',')]
+  const lines = [['الاسم', 'الجنس', 'الجنسية', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر', 'عزاب أو عائلة', 'رب العائلة', 'ملاحظة'].map(cell).join(',')]
     .concat(shown.map(r => [cell(r.name), cell(r.gender), cell(r.nationality || ''), cell(r.age), text(r.phone), text(r.nid), cell(r.district), cell(r.umrah),
-      cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : ''), cell(r.kind === 'عوائل' ? 'عائلة' : r.kind), cell(r.members[0]?.name || '')].join(',')));
+      cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : ''), cell(r.kind === 'عوائل' ? 'عائلة' : r.kind), cell(r.members[0]?.name || ''), cell(noteOf(r))].join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = 'المعتمرون.csv';
