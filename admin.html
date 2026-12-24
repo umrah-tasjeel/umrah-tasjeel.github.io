@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg?v=20261224062711" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261224062711">
+<link rel="icon" href="icon.svg?v=20261224064438" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261224064438">
 <meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
@@ -14,7 +14,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261224062711', here = new URLSearchParams(location.search).get('v');
+  const build = '20261224064438', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -25,14 +25,14 @@
 </script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261224062711">
+<link rel="stylesheet" href="style.css?v=20261224064438">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg?v=20261224062711" alt="">
+    <img src="icon.svg?v=20261224064438" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -53,7 +53,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg?v=20261224062711" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=20261224064438" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -122,6 +122,8 @@
         <p class="err" id="serr" role="alert" style="margin:8px 0"></p>
         <button class="btn">إضافة مشرف</button></form>
       <div id="invite" hidden><p class="mute" id="inviteText"></p><button class="btn line" id="copyInvite">نسخ الدعوة</button></div></section>
+    <section class="card set"><h2>الإشعارات</h2><p class="mute" id="pushText"></p><p class="err" id="perr" role="alert" style="margin-bottom:8px"></p>
+      <button class="btn line" id="pushToggle"></button></section>
     <section class="card set"><h2>رابط التسجيل</h2><p class="mute">أرسله لمن يريد تسجيل اسمه</p>
       <div class="acts"><button class="btn" id="share">نسخ الرابط</button><a class="btn line" id="wa" target="_blank" rel="noopener noreferrer">إرسال بالواتساب</a></div></section>
     <section class="card set"><h2>لون اللوحة</h2><div class="colors" id="colors"></div></section>
@@ -148,8 +150,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=20261224062711"></script>
-<script src="common.js?v=20261224062711"></script>
+<script src="config.js?v=20261224064438"></script>
+<script src="common.js?v=20261224064438"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fk', 'fd', 'fn', 'fg', 'a1', 'a2', 'fu', 'fr'];
@@ -521,6 +523,7 @@ async function enter() {
     await load();
     localStorage.setItem('umrahKey', key);
     if (!saved) open();
+    renewPush().catch(() => {});
   } catch (e) {
     // رمز مرفوض: نمسح النسخة المحفوظة ونرجع لصفحة الدخول
     if (e.message.includes('رمز') || e.message.includes('محاولات')) {
@@ -536,7 +539,7 @@ async function enter() {
 
 const readKey = id => toLatin($(id).value.trim());
 $('login').onsubmit = e => { e.preventDefault(); $('err').textContent = ''; key = readKey('key'); enter(); };
-$('logout').onclick = () => { localStorage.removeItem('umrahRows'); localStorage.removeItem('umrahKey'); localStorage.removeItem('umrahRole'); localStorage.removeItem('umrahBio'); location.reload(); };
+$('logout').onclick = () => { localStorage.removeItem('umrahRows'); localStorage.removeItem('umrahKey'); localStorage.removeItem('umrahRole'); localStorage.removeItem('umrahBio'); stopPush().finally(() => location.reload()); };
 
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; picked.clear(); renderNames(); } };
 $('kinds').onclick = e => { const b = e.target.closest('[data-kind]'); if (b) { $('fk').value = b.dataset.kind; picked.clear(); renderNames(); } };
@@ -654,6 +657,67 @@ $('excel').onclick = () => {
   a.click();
   URL.revokeObjectURL(a.href);
 };
+
+// إشعار على هذا الجهاز عند كل تسجيل جديد، حتى واللوحة مغلقة
+const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushOn = () => localStorage.getItem('umrahPush');
+
+function drawPush() {
+  const iphone = /iPhone|iPad/.test(navigator.userAgent);
+  $('pushText').textContent = pushOn() ? 'مفعّلة: يصلك تنبيه على هذا الجهاز عند كل تسجيل جديد.'
+    : canPush ? 'يصلك تنبيه على هذا الجهاز عند كل تسجيل جديد، حتى واللوحة مغلقة.'
+    : iphone ? 'في الآيفون: افتح اللوحة في سفاري، اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتحها من الأيقونة ثم فعّل الإشعارات من هنا.'
+    : 'هذا المتصفح لا يدعم الإشعارات. جرّب كروم.';
+  $('pushToggle').textContent = pushOn() ? 'إيقاف الإشعارات' : 'تفعيل الإشعارات';
+  $('pushToggle').hidden = !canPush;
+}
+
+async function startPush() {
+  if (await Notification.requestPermission() !== 'granted') throw new Error('الإشعارات ممنوعة لهذا الموقع. اسمح بها من إعدادات المتصفح ثم حاول مرة أخرى.');
+  await navigator.serviceWorker.register('sw.js');
+  const reg = await navigator.serviceWorker.ready;
+  const { pub } = await api({ action: 'pushkey', key });
+  const bytes = Uint8Array.from(atob(pub.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+  await api({ action: 'pushon', key, endpoint: sub.endpoint });
+  localStorage.setItem('umrahPush', sub.endpoint);
+}
+
+async function stopPush() {
+  localStorage.removeItem('umrahPush');
+  if (!canPush) return;
+  const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+  await sub?.unsubscribe();
+  return sub?.endpoint;
+}
+
+$('pushToggle').onclick = async () => {
+  $('perr').textContent = '';
+  $('pushToggle').disabled = true;
+  try {
+    if (pushOn()) {
+      const endpoint = await stopPush();
+      if (endpoint) await api({ action: 'pushoff', key, endpoint });
+    } else {
+      await startPush();
+      toast('تفعّلت الإشعارات على هذا الجهاز');
+    }
+  } catch (x) { $('perr').textContent = /[ء-ي]/.test(x.message) ? x.message : 'تعذر تفعيل الإشعارات، حاول مرة أخرى'; }
+  $('pushToggle').disabled = false;
+  drawPush();
+};
+drawPush();
+// التسجيل الجديد يظهر فوراً إن كانت اللوحة مفتوحة
+if (canPush) navigator.serviceWorker.addEventListener('message', () => refresh());
+
+// المتصفح قد يبدّل عنوان الجهاز، فنجدده في الخادم عند فتح اللوحة
+async function renewPush() {
+  if (!canPush || !pushOn()) return;
+  const sub = Notification.permission === 'granted' && await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+  if (!sub) localStorage.removeItem('umrahPush');
+  else if (sub.endpoint !== pushOn()) { await api({ action: 'pushon', key, endpoint: sub.endpoint }); localStorage.setItem('umrahPush', sub.endpoint); }
+  drawPush();
+}
 
 // قفل الجهاز: بصمة الإصبع أو الوجه يتحقق منها الجوال نفسه، ولا تخرج منه
 const random = n => crypto.getRandomValues(new Uint8Array(n));
