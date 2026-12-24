@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg?v=20261224061555" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261224061555">
+<link rel="icon" href="icon.svg?v=20261224061753" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261224061753">
 <meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
@@ -14,7 +14,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261224061555', here = new URLSearchParams(location.search).get('v');
+  const build = '20261224061753', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -25,14 +25,14 @@
 </script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261224061555">
+<link rel="stylesheet" href="style.css?v=20261224061753">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg?v=20261224061555" alt="">
+    <img src="icon.svg?v=20261224061753" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -41,9 +41,19 @@
   </form>
 </main>
 
+<main class="page" id="lockPage" hidden>
+  <div class="card login">
+    <img src="icon.svg" alt="">
+    <h1>اللوحة مقفلة</h1>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="btn wide" id="unlock">فتح بالبصمة أو الوجه</button>
+    <button class="btn line wide" id="useCode">الدخول بالرمز</button>
+  </div>
+</main>
+
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg?v=20261224061555" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=20261224061753" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -122,6 +132,8 @@
       <div class="field"><label for="k2">أعد كتابته</label><input id="k2" type="password" autocomplete="new-password"></div>
       <p class="err" id="kerr" role="alert" style="margin:8px 0"></p>
       <button class="btn line">حفظ الرمز</button></form>
+    <section class="card set" id="bio" hidden><h2>قفل بالبصمة أو الوجه</h2><p class="mute" id="bioText"></p><p class="err" id="berr" role="alert" style="margin-bottom:8px"></p>
+      <button class="btn line" id="bioToggle"></button></section>
     <button class="btn red" id="logout">خروج من هذا الجهاز</button>
   </main>
 
@@ -134,8 +146,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=20261224061555"></script>
-<script src="common.js?v=20261224061555"></script>
+<script src="config.js?v=20261224061753"></script>
+<script src="common.js?v=20261224061753"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fk', 'fd', 'fn', 'fg', 'a1', 'a2', 'fu', 'fr'];
@@ -471,7 +483,7 @@ async function enter() {
 
 const readKey = id => toLatin($(id).value.trim());
 $('login').onsubmit = e => { e.preventDefault(); $('err').textContent = ''; key = readKey('key'); enter(); };
-$('logout').onclick = () => { localStorage.removeItem('umrahRows'); localStorage.removeItem('umrahKey'); localStorage.removeItem('umrahRole'); location.reload(); };
+$('logout').onclick = () => { localStorage.removeItem('umrahRows'); localStorage.removeItem('umrahKey'); localStorage.removeItem('umrahRole'); localStorage.removeItem('umrahBio'); location.reload(); };
 
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; picked.clear(); renderNames(); } };
 $('kinds').onclick = e => { const b = e.target.closest('[data-kind]'); if (b) { $('fk').value = b.dataset.kind; picked.clear(); renderNames(); } };
@@ -577,11 +589,63 @@ $('excel').onclick = () => {
   URL.revokeObjectURL(a.href);
 };
 
+// قفل الجهاز: بصمة الإصبع أو الوجه يتحقق منها الجوال نفسه، ولا تخرج منه
+const random = n => crypto.getRandomValues(new Uint8Array(n));
+const bioId = () => localStorage.getItem('umrahBio');
+
+function drawBio() {
+  const on = !!bioId();
+  $('bioText').textContent = on ? 'مفعّل على هذا الجهاز: لا تفتح اللوحة إلا ببصمتك أو وجهك.' : 'تفتح اللوحة ببصمتك أو وجهك على هذا الجهاز.';
+  $('bioToggle').textContent = on ? 'إيقاف القفل' : 'تفعيل القفل';
+}
+window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable().then(ok => { $('bio').hidden = !ok; drawBio(); });
+
+$('bioToggle').onclick = async () => {
+  $('berr').textContent = '';
+  try {
+    if (bioId()) {
+      await verify(); // لا يوقف القفل إلا صاحب البصمة
+      localStorage.removeItem('umrahBio');
+    } else {
+      const made = await navigator.credentials.create({ publicKey: {
+        challenge: random(32), rp: { name: 'سجل المعتمرين' },
+        user: { id: random(16), name: 'المعتمرين', displayName: 'سجل المعتمرين' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } });
+      localStorage.setItem('umrahBio', btoa(String.fromCharCode(...new Uint8Array(made.rawId))));
+    }
+  } catch { $('berr').textContent = 'لم يتم التحقق، حاول مرة أخرى'; }
+  drawBio();
+};
+
+const verify = () => navigator.credentials.get({ publicKey: {
+  challenge: random(32), userVerification: 'required', timeout: 60000,
+  allowCredentials: [{ type: 'public-key', id: Uint8Array.from(atob(bioId()), c => c.charCodeAt(0)), transports: ['internal'] }] } });
+
+async function unlock() {
+  $('lerr').textContent = '';
+  try { await verify(); } catch { $('lerr').textContent = 'اضغط الزر وضع بصمتك أو وجهك'; return; }
+  $('lockPage').hidden = true;
+  $('wait').hidden = false;
+  enter();
+}
+$('unlock').onclick = unlock;
+$('useCode').onclick = () => $('logout').onclick();
+
+// يقفل من جديد إن تُركت اللوحة أكثر من 5 دقائق
+let leftAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) leftAt = Date.now();
+  else if (bioId() && leftAt && Date.now() - leftAt > 3e5 && !pending && !$('app').hidden) location.reload();
+});
+
 // الرمز يمكن أن يأتي في الرابط بعد # (لا يُرسل لأي خادم)، ثم يُمسح من العنوان
 const fromLink = new URLSearchParams(location.hash.slice(1)).get('k');
 if (fromLink) history.replaceState(null, '', location.pathname);
 key = fromLink || localStorage.getItem('umrahKey') || '';
-if (key) enter(); else { $('wait').hidden = true; $('loginPage').hidden = false; }
+if (key && !fromLink && bioId()) { $('wait').hidden = true; $('lockPage').hidden = false; unlock(); }
+else if (key) enter();
+else { $('wait').hidden = true; $('loginPage').hidden = false; }
 </script>
 </body>
 </html>
