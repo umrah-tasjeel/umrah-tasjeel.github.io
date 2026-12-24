@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="icon.svg?v=20261223231846" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261223231846">
+<link rel="icon" href="icon.svg?v=20261224061142" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261224061142">
 <meta name="theme-color" content="#28547f">
 <meta property="og:title" content="التسجيل في عمرة شعبان ورمضان">
 <meta property="og:description" content="سجّل بياناتك ونتواصل معك عند توفر حملة">
@@ -12,7 +12,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261223231846', here = new URLSearchParams(location.search).get('v');
+  const build = '20261224061142', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -23,11 +23,11 @@
 </script>
 <title>التسجيل للعمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223231846">
+<link rel="stylesheet" href="style.css?v=20261224061142">
 </head>
 <body class="signup">
 <header class="hero">
-  <img src="icon.svg?v=20261223231846" alt="">
+  <img src="icon.svg?v=20261224061142" alt="">
   <h1 id="title"></h1>
   <p id="sub"></p>
 </header>
@@ -80,8 +80,8 @@
   </div>
 </main>
 
-<script src="config.js?v=20261223231846"></script>
-<script src="common.js?v=20261223231846"></script>
+<script src="config.js?v=20261224061142"></script>
+<script src="common.js?v=20261224061142"></script>
 <script>
 const $ = id => document.getElementById(id);
 const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
@@ -120,6 +120,10 @@ const personHtml = i => `<section class="card person-form" data-i="${i}">
       <label><input type="radio" name="gender${i}" value="أنثى">أنثى</label>
     </div></div>
   <div class="field"><label for="age${i}">العمر</label><input id="age${i}" inputmode="numeric" maxlength="3"></div>
+  <div class="field"><label for="nat${i}">الجنسية</label>
+    <select id="nat${i}" data-other="f-natother${i}">${opt('', 'اختر الجنسية') + NATIONALITIES.map(n => opt(n, n)).join('') + opt('__other', 'جنسية أخرى')}</select></div>
+  <div class="field" id="f-natother${i}" hidden><label for="natother${i}">اكتب الجنسية</label>
+    <input id="natother${i}" maxlength="30"></div>
   <div class="field"><label for="umrah${i}">متى آخر عمرة؟</label>
     <input id="umrah${i}" maxlength="60" placeholder="مثال: قبل سنتين، أو: ما اعتمرت"></div>
 </section>`;
@@ -149,6 +153,7 @@ $('less').onclick = () => {
   drawPeople();
 };
 drawPeople();
+$('people').onchange = e => { const id = e.target.dataset.other; if (id) $(id).hidden = e.target.value !== '__other'; };
 
 // يعرض الخطأ تحت الخانة نفسها وينتقل إلى أول خطأ
 function clearErrors() {
@@ -171,7 +176,8 @@ $('form').onsubmit = async e => {
     name: $('name' + i).value.trim().replace(/\s+/g, ' '),
     gender: radio('gender' + i),
     age: num('age' + i) === '' ? NaN : Number(num('age' + i)),
-    umrah: $('umrah' + i).value.trim()
+    umrah: $('umrah' + i).value.trim(),
+    nationality: ($('nat' + i).value === '__other' ? $('natother' + i).value : $('nat' + i).value).trim()
   }));
   const d = {
     kind: radio('kind'), people,
@@ -186,6 +192,7 @@ $('form').onsubmit = async e => {
       [!(Number.isInteger(p.age) && p.age >= 1 && p.age <= 120), 'age' + i, 'اكتب العمر'],
       [Number.isInteger(p.age) && p.age >= 1 && p.age < CAMPAIGN.minAge, 'age' + i, `التسجيل من عمر ${CAMPAIGN.minAge} سنة فأكثر`],
       [p.name && people.findIndex(x => x.name === p.name) < i, 'name' + i, 'هذا الاسم مكتوب لفرد آخر'],
+      [!p.nationality, $('nat' + i).value === '__other' ? 'natother' + i : 'nat' + i, 'اختر الجنسية أو اكتبها'],
       [!p.umrah, 'umrah' + i, 'اكتب متى آخر عمرة، أو: ما اعتمرت']
     ]),
     [!/^05\d{8}$/.test(d.phone), 'phone', '10 أرقام تبدأ بـ 05'],

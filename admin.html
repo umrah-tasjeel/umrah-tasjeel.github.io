@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg?v=20261223231846" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261223231846">
+<link rel="icon" href="icon.svg?v=20261224061142" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261224061142">
 <meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
@@ -14,7 +14,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261223231846', here = new URLSearchParams(location.search).get('v');
+  const build = '20261224061142', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -25,14 +25,14 @@
 </script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223231846">
+<link rel="stylesheet" href="style.css?v=20261224061142">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg?v=20261223231846" alt="">
+    <img src="icon.svg?v=20261224061142" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -43,7 +43,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg?v=20261223231846" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=20261224061142" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -61,6 +61,7 @@
     <div class="card filters" id="filters" hidden>
       <div class="field"><label for="fk">عائلة أو عزاب</label><select id="fk"><option value="">الكل</option><option value="عوائل">عائلة</option><option value="عزاب">عزاب</option></select></div>
       <div class="field"><label for="fd">الحي</label><select id="fd"></select></div>
+      <div class="field"><label for="fn">الجنسية</label><select id="fn"></select></div>
       <div class="field"><label for="fg">الجنس</label><select id="fg"><option value="">الكل</option><option>ذكر</option><option>أنثى</option></select></div>
       <div class="field"><label for="a1">العمر من</label><input id="a1" inputmode="numeric"></div>
       <div class="field"><label for="a2">العمر إلى</label><input id="a2" inputmode="numeric"></div>
@@ -96,6 +97,7 @@
     <section class="card report"><h2>آخر عمرة</h2><div id="cu"></div></section>
     <section class="card report"><h2>الأعمار</h2><div id="ca"></div></section>
     <section class="card report"><h2>الجنس</h2><div id="cg"></div></section>
+    <section class="card report"><h2>الجنسية</h2><div id="cn"></div></section>
     <section class="card report"><h2>الحملات السابقة</h2><p class="mute">عدد من وضعت لهم «تم» في كل تاريخ</p><div id="ct"></div></section>
   </main>
 
@@ -124,11 +126,11 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=20261223231846"></script>
-<script src="common.js?v=20261223231846"></script>
+<script src="config.js?v=20261224061142"></script>
+<script src="common.js?v=20261224061142"></script>
 <script>
 const $ = id => document.getElementById(id);
-const FILTERS = ['fk', 'fd', 'fg', 'a1', 'a2', 'fu', 'fr'];
+const FILTERS = ['fk', 'fd', 'fn', 'fg', 'a1', 'a2', 'fu', 'fr'];
 const TABS = [['wait', 'بالانتظار'], ['done', 'تم'], ['all', 'الكل']];
 const YEAR = 354 * 864e5;
 let all = [], shown = [], key = '', tab = 'wait', scope = 'all', kind = '', open = '';
@@ -177,6 +179,7 @@ function matches(r) {
   const q = toLatin($('q').value.trim()), u = $('fu').value, n = id => +toLatin($(id).value);
   if (q && !(plain(r.name).includes(plain(q)) || r.phone.includes(q) || r.nid.includes(q))) return false;
   if ($('fd').value && r.district !== $('fd').value) return false;
+  if ($('fn').value && r.nationality !== $('fn').value) return false;
   if ($('fg').value && r.gender !== $('fg').value) return false;
   if (n('a1') && r.age < n('a1')) return false;
   if (n('a2') && r.age > n('a2')) return false;
@@ -211,6 +214,7 @@ function card(r) {
   ].filter(Boolean).join('');
   const details = open !== r.id ? '' : `<div class="more"><dl>
       <div><dt>الجوال</dt><dd dir="ltr" style="text-align:right">${esc(r.phone)}</dd></div>
+      ${r.nationality ? `<div><dt>الجنسية</dt><dd>${esc(r.nationality)}</dd></div>` : ''}
       ${r.nid ? `<div><dt>رقم الهوية</dt><dd>${esc(r.nid)}</dd></div>` : ''}
       <div><dt>كتب عن آخر عمرة</dt><dd>${esc(r.umrah)}</dd></div>
       <div><dt>تاريخ التسجيل</dt><dd>${hijri(r.at)}</dd></div>
@@ -239,7 +243,7 @@ function familyCard(members) {
       <div><dt>تاريخ التسجيل</dt><dd>${hijri(head.at)}</dd></div>
     </dl><ol class="members">${members.map(m => `<li data-id="${esc(m.id)}">
       <div><strong>${esc(m.name)}</strong>
-        <span class="mute">${m.gender}، ${m.age} سنة، آخر عمرة: ${esc(m.last ? ago(m.last) : m.lastText)}</span>
+        <span class="mute">${m.gender}، ${m.age} سنة، ${m.nationality ? esc(m.nationality) + '، ' : ''} آخر عمرة: ${esc(m.last ? ago(m.last) : m.lastText)}</span>
         ${m.again ? '<span class="badge rep">مكرر</span>' : ''}${m.nid ? `<span class="mute">الهوية: ${esc(m.nid)}</span>` : ''}</div>
       <div class="acts"><button class="btn ${m.last ? 'line' : ''}" data-act="mark">${m.last ? 'تم مرة أخرى' : 'تم'}</button>
         ${m.last ? '<button class="btn line" data-act="undo">تراجع</button>' : ''}
@@ -305,6 +309,7 @@ function renderReports() {
     ['خلال سنة', count(r => r.years === 0)], ['غير واضح', count(r => r.years === null)]], n);
   bars('ca', [['أقل من 15', 0, 14], ['15 إلى 24', 15, 24], ['25 إلى 39', 25, 39], ['40 إلى 59', 40, 59], ['60 فأكثر', 60, 200]]
     .map(([t, lo, hi]) => [t, count(r => r.age >= lo && r.age <= hi)]), n);
+  bars('cn', group(rows.map(r => r.nationality || 'غير مسجّلة')).sort((a, b) => b[1] - a[1]), n);
   bars('cg', [['ذكور', count(r => r.gender === 'ذكر')], ['إناث', count(r => r.gender === 'أنثى')]], n);
   bars('ct', group(all.flatMap(r => r.trips)).sort((a, b) => b[0].localeCompare(a[0])).map(([d, c]) => [`${ago(d)} (${hijri(d)})`, c]));
 }
@@ -370,6 +375,11 @@ function show(rows) {
     .sort((a, b) => a.localeCompare(b, 'ar')).map(d => `<option>${esc(d)}</option>`).join('');
   $('fd').value = chosen;
   if ($('fd').selectedIndex < 0) $('fd').value = '';
+  const nat = $('fn').value;
+  $('fn').innerHTML = '<option value="">الكل</option>' + [...new Set(all.map(r => r.nationality).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'ar')).map(n => `<option>${esc(n)}</option>`).join('');
+  $('fn').value = nat;
+  if ($('fn').selectedIndex < 0) $('fn').value = '';
   render();
 }
 
@@ -493,8 +503,8 @@ $('newkey').onsubmit = async e => {
 $('excel').onclick = () => {
   const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
   const text = v => '"=""' + v + '"""'; // يحافظ على الصفر في أول الجوال
-  const lines = [['الاسم', 'الجنس', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر', 'عزاب أو عائلة', 'رب العائلة'].map(cell).join(',')]
-    .concat(shown.map(r => [cell(r.name), cell(r.gender), cell(r.age), text(r.phone), text(r.nid), cell(r.district), cell(r.umrah),
+  const lines = [['الاسم', 'الجنس', 'الجنسية', 'العمر', 'الجوال', 'رقم الهوية', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر', 'عزاب أو عائلة', 'رب العائلة'].map(cell).join(',')]
+    .concat(shown.map(r => [cell(r.name), cell(r.gender), cell(r.nationality || ''), cell(r.age), text(r.phone), text(r.nid), cell(r.district), cell(r.umrah),
       cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : ''), cell(r.kind === 'عوائل' ? 'عائلة' : r.kind), cell(r.members[0]?.name || '')].join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
