@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg?v=20261229210436" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261229210436">
+<link rel="icon" href="icon.svg?v=20261229213223" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261229213223">
 <meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
@@ -14,7 +14,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261229210436', here = new URLSearchParams(location.search).get('v');
+  const build = '20261229213223', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -25,14 +25,14 @@
 </script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229210436">
+<link rel="stylesheet" href="style.css?v=20261229213223">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg?v=20261229210436" alt="">
+    <img src="icon.svg?v=20261229213223" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -53,7 +53,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg?v=20261229210436" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=20261229213223" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -150,8 +150,9 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=20261229210436"></script>
-<script src="common.js?v=20261229210436"></script>
+<script src="config.js?v=20261229213223"></script>
+<script src="common.js?v=20261229213223"></script>
+<script src="excel.js?v=20261229213223"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fk', 'fd', 'fn', 'fg', 'a1', 'a2', 'fu', 'fr'];
@@ -646,17 +647,34 @@ $('newkey').onsubmit = async e => {
   } catch (x) { $('kerr').textContent = x.message; }
 };
 
-$('excel').onclick = () => {
-  const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
-  const text = v => '"=""' + String(v).replace(/"/g, '') + '"""'; // يحافظ على الصفر في أول الجوال
-  const lines = [['الاسم', 'الجنس', 'الجنسية', 'العمر', 'الجوال', 'رقم الهوية أو الجواز', 'الحي', 'كتب عن آخر عمرة', 'الحالة', 'اعتمر معنا', 'مكرر', 'عزاب أو عائلة', 'رب العائلة', 'ملاحظة'].map(cell).join(',')]
-    .concat(shown.map(r => [cell(r.name), cell(r.gender), cell(r.nationality || ''), cell(r.age), text(r.phone), text(r.nid), cell(r.district), cell(r.umrah),
-      cell(r.last ? 'تم' : 'بالانتظار'), cell(r.trips.map(hijri).join('، ')), cell(r.repeat ? 'نعم' : ''), cell(r.kind === 'عوائل' ? 'عائلة' : r.kind), cell(r.members[0]?.name || ''), cell(noteOf(r))].join(',')));
+// العوائل أولاً وكل عائلة أفرادها تحت بعض، ثم العزاب
+function excelFile() {
+  const groups = new Map();
+  shown.forEach(r => groups.set(r.family || r.id, [...(groups.get(r.family || r.id) || []), r]));
+  const list = [...groups.values()], isFamily = g => !!g[0].family;
+  let n = 0;
+  const rows = [...list.filter(isFamily), ...list.filter(g => !isFamily(g))].flatMap((g, i) => g
+    .sort((a, b) => a.members.indexOf(a) - b.members.indexOf(b))
+    .map((r, k) => ({ fill: isFamily(g) ? 1 + i % 2 : 0, done: r.last ? 10 : -1, cells: [++n, r.name, r.phone, r.nid || '', r.gender, r.age, r.nationality || '', r.district,
+      isFamily(g) ? familyName(r.members[0]) : r.kind === 'عوائل' ? 'عائلة' : r.kind, r.umrah, r.last ? 'تم' : 'بالانتظار', r.trips.map(hijri).join('، '), r.repeat ? 'مكرر' : '', hijri(r.at), k ? '' : noteOf(r)] })));
+  const col = (title, max, align = 'center', bold = false) => ({ title, max, align, bold });
+  return xlsx('المعتمرون', [col('م', 7), col('الاسم', 38, 'right', true), col('الجوال', 15, 'ltr'), col('رقم الهوية أو الجواز', 24, 'ltr'), col('الجنس', 11), col('العمر', 11), col('الجنسية', 16), col('الحي', 24),
+    col('عزاب أو عائلة', 24), col('آخر عمرة كما كتبها', 30, 'right'), col('الحالة', 13), col('اعتمر معنا', 28), col('التكرار', 13), col('تاريخ التسجيل', 22), col('ملاحظة', 45, 'right')], rows);
+}
+
+$('excel').onclick = async () => {
+  if (!shown.length) return alert('لا توجد أسماء معروضة. غيّر التصفية في صفحة الأسماء ثم حاول مرة أخرى.');
+  const name = 'المعتمرون.xlsx', blob = excelFile();
+  const file = new File([blob], name, { type: blob.type });
+  // الآيفون لا ينزّل الملفات من الأيقونة المثبتة، فنفتح له نافذة المشاركة
+  if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) {
+    try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'المعتمرون.csv';
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
 
 // إشعار على هذا الجهاز عند كل تسجيل جديد، حتى واللوحة مغلقة
