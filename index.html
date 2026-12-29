@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="icon.svg?v=20261229184340" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261229184340">
+<link rel="icon" href="icon.svg?v=20261229193119" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261229193119">
 <meta name="theme-color" content="#28547f">
 <meta property="og:title" content="التسجيل في عمرة شعبان ورمضان">
 <meta property="og:description" content="سجّل بياناتك ونتواصل معك عند توفر حملة">
@@ -12,7 +12,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261229184340', here = new URLSearchParams(location.search).get('v');
+  const build = '20261229193119', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -23,11 +23,11 @@
 </script>
 <title>التسجيل للعمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229184340">
+<link rel="stylesheet" href="style.css?v=20261229193119">
 </head>
 <body class="signup">
 <header class="hero">
-  <img src="icon.svg?v=20261229184340" alt="">
+  <img src="icon.svg?v=20261229193119" alt="">
   <h1 id="title"></h1>
   <p id="sub"></p>
 </header>
@@ -80,8 +80,8 @@
   </div>
 </main>
 
-<script src="config.js?v=20261229184340"></script>
-<script src="common.js?v=20261229184340"></script>
+<script src="config.js?v=20261229193119"></script>
+<script src="common.js?v=20261229193119"></script>
 <script>
 const $ = id => document.getElementById(id);
 const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
@@ -114,8 +114,8 @@ const personHtml = i => `<section class="card person-form" data-i="${i}">
   <h2></h2>
   <div class="field"><label for="name${i}">الاسم الرباعي</label>
     <input id="name${i}" ${i ? '' : 'autocomplete="name"'} maxlength="80"></div>
-  <div class="field"><label for="nid${i}">رقم الهوية أو الإقامة</label>
-    <input id="nid${i}" inputmode="numeric" dir="ltr" style="text-align:right" autocomplete="off" placeholder="10 أرقام" maxlength="14"></div>
+  <div class="field"><label for="nid${i}">رقم الهوية أو الجواز</label>
+    <input id="nid${i}" dir="ltr" style="text-align:right" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
   <div class="field" id="f-gender${i}"><span class="lbl">الجنس</span>
     <div class="seg">
       <label><input type="radio" name="gender${i}" value="ذكر">ذكر</label>
@@ -176,7 +176,7 @@ $('form').onsubmit = async e => {
   const other = $('district').value === '__other', num = id => toLatin($(id).value).trim();
   const people = [...$('people').children].map((_, i) => ({
     name: $('name' + i).value.trim().replace(/\s+/g, ' '),
-    nid: num('nid' + i).replace(/[\s-]/g, ''),
+    nid: num('nid' + i).replace(/[\s-]/g, '').toUpperCase(),
     gender: radio('gender' + i),
     age: num('age' + i) === '' ? NaN : Number(num('age' + i)),
     umrah: $('umrah' + i).value.trim(),
@@ -191,8 +191,8 @@ $('form').onsubmit = async e => {
     [!d.kind, 'kind', 'اختر عزاب أو عائلة'],
     ...people.flatMap((p, i) => [
       [nameParts(p.name) < 4, 'name' + i, 'اكتب الاسم الرباعي: الاسم واسم الأب والجد والعائلة'],
-      [!nidOk(p.nid), 'nid' + i, !p.nid ? 'اكتب رقم الهوية أو الإقامة' : 'رقم الهوية غير صحيح، تأكد منه: 10 أرقام تبدأ بـ 1 أو 2'],
-      [p.nid && people.findIndex(x => x.nid === p.nid) < i, 'nid' + i, 'هذا الرقم مكتوب لفرد آخر'],
+      [!p.nid, 'nid' + i, 'اكتب رقم الهوية أو الجواز'],
+      [/\d{5}/.test(p.nid) && people.findIndex(x => x.nid === p.nid) < i, 'nid' + i, 'هذا الرقم مكتوب لفرد آخر'],
       [!p.gender, 'gender' + i, 'اختر الجنس'],
       [!(Number.isInteger(p.age) && p.age >= 1 && p.age <= 120), 'age' + i, 'اكتب العمر'],
       [Number.isInteger(p.age) && p.age >= 1 && p.age < CAMPAIGN.minAge, 'age' + i, `التسجيل من عمر ${CAMPAIGN.minAge} سنة فأكثر`],
