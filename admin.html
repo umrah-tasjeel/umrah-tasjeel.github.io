@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.svg?v=20261229170728" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png?v=20261229170728">
+<link rel="icon" href="icon.svg?v=20261229184340" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=20261229184340">
 <meta name="theme-color" content="#28547f">
 <link rel="manifest" href="admin.webmanifest">
 <meta name="apple-mobile-web-app-title" content="المعتمرين">
@@ -14,7 +14,7 @@
 <script>
 // المتصفح يحتفظ بالصفحة 10 دقائق؛ هنا نسأل عن آخر نسخة ونفتحها فوراً إن تغيّرت
 (async () => {
-  const build = '20261229170728', here = new URLSearchParams(location.search).get('v');
+  const build = '20261229184340', here = new URLSearchParams(location.search).get('v');
   if (location.hash) return;
   try {
     const latest = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
@@ -25,14 +25,14 @@
 </script>
 <title>لوحة منظّم العمرة</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229170728">
+<link rel="stylesheet" href="style.css?v=20261229184340">
 </head>
 <body>
 <p class="mute" id="wait" style="text-align:center;margin-top:20vh">جارٍ فتح القائمة…</p>
 
 <main class="page" id="loginPage" hidden>
   <form class="card login" id="login">
-    <img src="icon.svg?v=20261229170728" alt="">
+    <img src="icon.svg?v=20261229184340" alt="">
     <h1>لوحة منظّم العمرة</h1>
     <div class="field"><label for="key">رمز الدخول</label>
       <input id="key" type="password" autocomplete="current-password"></div>
@@ -53,7 +53,7 @@
 
 <div id="app" hidden>
   <div class="top"><div>
-    <h1><img src="icon.svg?v=20261229170728" alt="">سجل المعتمرين</h1>
+    <h1><img src="icon.svg?v=20261229184340" alt="">سجل المعتمرين</h1>
     <nav class="nav">
       <button data-page="names">الأسماء</button>
       <button data-page="reports">التقارير</button>
@@ -150,8 +150,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">تراجع</button></div>
 
-<script src="config.js?v=20261229170728"></script>
-<script src="common.js?v=20261229170728"></script>
+<script src="config.js?v=20261229184340"></script>
+<script src="common.js?v=20261229184340"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FILTERS = ['fk', 'fd', 'fn', 'fg', 'a1', 'a2', 'fu', 'fr'];
@@ -271,7 +271,8 @@ function familyCard(members) {
 const familyName = head => 'عائلة ' + head.name.split(' ').pop();
 const whatsapp = r => isSample(r) ? '' : `<a class="btn line" target="_blank" rel="noopener noreferrer" href="https://wa.me/966${esc(r.phone.slice(1))}">واتساب</a>`;
 const facts = list => `<dl>${list.filter(x => x[1]).map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-const phoneText = r => `<bdi dir="ltr">${esc(r.phone)}</bdi>`;
+// الأمثلة بلا زر اتصال، فأرقامها وهمية وقد تكون لأشخاص حقيقيين
+const phoneText = r => `<span class="phone"><bdi dir="ltr">${esc(r.phone)}</bdi>${isSample(r) ? '' : `<a class="btn call" href="tel:${esc(r.phone)}" aria-label="اتصال على ${esc(r.phone)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>اتصال</a>`}</span>`;
 
 function personDetails(r) {
   return facts([['الجوال', phoneText(r)], ['الحي', esc(r.district)], ['العمر', r.age + ' سنة'], ['الجنس', r.gender],

@@ -160,6 +160,8 @@ html.locked{overflow:hidden}
 .panel{background:var(--card);width:100%;max-width:560px;max-height:86vh;max-height:86dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom));outline:0;animation:rise .2s ease-out}
 .panel header{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .panel h2{font-size:1.15rem;font-weight:600;overflow-wrap:anywhere}
+.phone{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.call{min-height:36px;padding:3px 14px;font-size:.9rem}
 .panel .members li{background:var(--bg)}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(40px)}}
