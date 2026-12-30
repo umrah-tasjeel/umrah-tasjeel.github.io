@@ -39,7 +39,11 @@ async function showNew() {
 // واحداً بعد واحد، حتى لا يعرض تنبيهان متزامنان الاسم نفسه مرتين
 let queue = Promise.resolve();
 self.addEventListener('push', e => {
-  queue = queue.then(showNew).catch(() => {}).then(async () => (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage('new')));
+  queue = queue.then(showNew).catch(() => {}).then(async () => {
+    (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage('new'));
+    // يجلب آخر نسخة من هذا الملف مع كل إشعار، فيتحدث الجهاز من نفسه دون فتح اللوحة
+    await self.registration.update().catch(() => {});
+  });
   e.waitUntil(queue);
 });
 
